@@ -46,7 +46,7 @@
 **环境要求**：桌面版 Chrome 或 Edge 120 及以上（依赖 `showDirectoryPicker`、Offscreen Document）。Firefox / Safari 不支持。
 
 ```bash
-git clone https://github.com/pengqg4786/x-saver.git x-saver
+git clone https://github.com/gghzd/x-saver.git x-saver
 ```
 
 1. 打开 `chrome://extensions`（Edge 为 `edge://extensions`），打开右上角「开发者模式」。
@@ -265,7 +265,7 @@ npm run verify:m3     # M3+M4：设置页自动保存 / 预览 / 重置 + Mock �
 | 商务合作 | qgp0407@foxmail.com |
 | 交流微信 | `gghzd_gzh`（添加请备注来意，比如「X Saver」） |
 
-也欢迎在 GitHub 提 [Issue](https://github.com/pengqg4786/x-saver/issues) 反馈问题、使用体验或想要的功能。
+也欢迎在 GitHub 提 [Issue](https://github.com/gghzd/x-saver/issues) 反馈问题、使用体验或想要的功能。
 
 ## 许可证
 

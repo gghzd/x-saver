@@ -6,13 +6,13 @@
   "type": "module",
   "license": "MIT",
   "author": "刚刚好知道 (Gavin) <qgp0407@foxmail.com>",
-  "homepage": "https://github.com/pengqg4786/x-saver#readme",
+  "homepage": "https://github.com/gghzd/x-saver#readme",
   "repository": {
     "type": "git",
-    "url": "https://github.com/pengqg4786/x-saver.git"
+    "url": "https://github.com/gghzd/x-saver.git"
   },
   "bugs": {
-    "url": "https://github.com/pengqg4786/x-saver/issues"
+    "url": "https://github.com/gghzd/x-saver/issues"
   },
   "keywords": [
     "chrome-extension",
