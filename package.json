@@ -1,0 +1,35 @@
+{
+  "name": "x-saver",
+  "private": true,
+  "version": "0.4.0",
+  "description": "把 X（Twitter）的推文、长文与 X Article 一键保存为本地 Markdown（正文 + 图片 / 视频附件），并同步记录到飞书多维表格的 Chrome / Edge 扩展",
+  "type": "module",
+  "license": "MIT",
+  "keywords": [
+    "chrome-extension",
+    "manifest-v3",
+    "twitter",
+    "x",
+    "markdown",
+    "obsidian",
+    "feishu",
+    "bitable",
+    "clipper"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "server": "node scripts/test-server.mjs",
+    "test": "node scripts/test-m1.mjs && node scripts/test-m3.mjs",
+    "test:m1": "node scripts/test-m1.mjs",
+    "test:m3": "node scripts/test-m3.mjs",
+    "verify:m0": "node scripts/verify-m0.mjs",
+    "verify:m1": "node scripts/verify-m1.mjs",
+    "verify:m3": "node scripts/verify-m3.mjs"
+  },
+  "dependencies": {
+    "@puppeteer/browsers": "^3.3.3",
+    "puppeteer-core": "^26.3.0"
+  }
+}

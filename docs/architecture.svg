@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="690" viewBox="0 0 1240 690" role="img" aria-label="X Saver 架构与保存流程">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#64748B"/>
+    </marker>
+    <style>
+      .t1 { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 16.5px; font-weight: 700; fill: #0F172A; }
+      .t2 { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 12.5px; fill: #475569; }
+      .small { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 12px; fill: #64748B; }
+      .box { fill: #FFFFFF; stroke: #CBD5E1; stroke-width: 1.5; }
+      .flow { stroke: #64748B; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+      .dash { stroke: #F59E0B; stroke-width: 2; stroke-dasharray: 6 5; fill: none; marker-end: url(#arrow); }
+    </style>
+  </defs>
+
+  <rect x="1" y="1" width="1238" height="688" rx="22" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="2"/>
+  <text x="40" y="50" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="19" font-weight="700" fill="#0F172A">一次保存做了什么</text>
+  <text x="1200" y="50" text-anchor="end" class="small">X Saver v0.4.0</text>
+
+  <!-- 第一行：保存主链路 -->
+  <g>
+    <rect class="box" x="40" y="84" width="170" height="124" rx="14"/>
+    <text x="58" y="122" class="t1">X 页面</text>
+    <text x="58" y="152" class="t2">x.com / twitter.com</text>
+    <text x="58" y="174" class="t2">推文详情 · 时间线</text>
+    <text x="58" y="196" class="t2">X Article 长文页</text>
+  </g>
+  <g>
+    <rect class="box" x="256" y="84" width="210" height="124" rx="14"/>
+    <rect x="256" y="84" width="6" height="124" rx="3" fill="#1D9BF0"/>
+    <text x="278" y="122" class="t1">内容脚本</text>
+    <text x="278" y="152" class="t2">content.js + bridge.js</text>
+    <text x="278" y="174" class="t2">注入「存 MD」+ 悬浮按钮</text>
+    <text x="278" y="196" class="t2">拦截 GraphQL · DOM 兜底</text>
+  </g>
+  <g>
+    <rect class="box" x="512" y="84" width="210" height="124" rx="14"/>
+    <rect x="512" y="84" width="6" height="124" rx="3" fill="#1D9BF0"/>
+    <text x="534" y="122" class="t1">后台 Service Worker</text>
+    <text x="534" y="152" class="t2">background.js</text>
+    <text x="534" y="174" class="t2">编排保存 · 目录授权检查</text>
+    <text x="534" y="196" class="t2">飞书同步 · 重试队列</text>
+  </g>
+  <g>
+    <rect class="box" x="768" y="84" width="198" height="124" rx="14"/>
+    <rect x="768" y="84" width="6" height="124" rx="3" fill="#1D9BF0"/>
+    <text x="790" y="122" class="t1">写盘器（Offscreen）</text>
+    <text x="790" y="152" class="t2">offscreen.js</text>
+    <text x="790" y="174" class="t2">并发下载 · 失败重试</text>
+    <text x="790" y="196" class="t2">流式写盘 · 大小上限</text>
+  </g>
+  <g>
+    <rect class="box" x="1012" y="84" width="188" height="124" rx="14"/>
+    <rect x="1012" y="84" width="6" height="124" rx="3" fill="#00BA7C"/>
+    <text x="1034" y="122" class="t1">本地目录</text>
+    <text x="1034" y="152" class="t2">任意文件夹</text>
+    <text x="1034" y="174" class="t2">.md 正文</text>
+    <text x="1034" y="196" class="t2">附件/ 图片 · 视频</text>
+  </g>
+
+  <line class="flow" x1="218" y1="146" x2="248" y2="146"/>
+  <line class="flow" x1="470" y1="146" x2="504" y2="146"/>
+  <line class="flow" x1="726" y1="146" x2="760" y2="146"/>
+  <line class="flow" x1="970" y1="146" x2="1004" y2="146"/>
+
+  <!-- 飞书同步分支 -->
+  <line class="flow" x1="617" y1="212" x2="617" y2="302"/>
+  <text x="628" y="264" class="small">.md 写入后</text>
+
+  <g>
+    <rect class="box" x="512" y="310" width="210" height="118" rx="14"/>
+    <rect x="512" y="310" width="6" height="118" rx="3" fill="#2563EB"/>
+    <text x="534" y="348" class="t1">飞书同步</text>
+    <text x="534" y="376" class="t2">feishu.js</text>
+    <text x="534" y="398" class="t2">字段映射 · token 缓存</text>
+    <text x="534" y="418" class="t2">错误分类 · 按推文 ID 去重</text>
+  </g>
+  <g>
+    <rect class="box" x="768" y="310" width="198" height="118" rx="14"/>
+    <rect x="768" y="310" width="6" height="118" rx="3" fill="#2563EB"/>
+    <text x="790" y="348" class="t1">飞书多维表格</text>
+    <text x="790" y="376" class="t2">已有记录 → 更新</text>
+    <text x="790" y="398" class="t2">没有记录 → 新增</text>
+    <text x="790" y="418" class="t2">14 列字段可映射</text>
+  </g>
+  <line class="flow" x1="730" y1="369" x2="760" y2="369"/>
+
+  <!-- 重试队列提示 -->
+  <path class="dash" d="M617 432 L617 466"/>
+  <rect x="512" y="474" width="456" height="76" rx="14" fill="#FFF7ED" stroke="#FDBA74" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <text x="530" y="503" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13.5px" font-weight="700" fill="#9A3412">瞬时错误（网络 / 5xx / 429）→ 立即重试，仍失败入待重试队列</text>
+  <text x="530" y="526" class="t2" style="fill:#C2410C">chrome.alarms 每 5 分钟自动重试；设置页与弹窗可手动「立即重试队列」</text>
+
+  <!-- 授权恢复提示 -->
+  <rect x="1012" y="474" width="188" height="76" rx="14" fill="#F0F9FF" stroke="#7DD3FC" stroke-width="1.5"/>
+  <text x="1030" y="502" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13.5px" font-weight="700" fill="#075985">目录授权失效时</text>
+  <text x="1030" y="523" class="t2" style="fill:#0C4A6E">弹出独立授权窗口，点一下</text>
+  <text x="1030" y="541" class="t2" style="fill:#0C4A6E">恢复并自动续存刚才那条</text>
+
+  <!-- 底部存储条 -->
+  <rect x="40" y="594" width="1160" height="58" rx="12" fill="#EEF2F7" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="60" y="629" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13px" fill="#334155">
+    <tspan font-weight="700">浏览器本地存储</tspan>
+    <tspan>　chrome.storage.local：设置 · 飞书 token 缓存 · 最近保存 · 待重试队列　｜　IndexedDB：保存目录句柄（浏览器重启后需一次手势恢复授权）</tspan>
+  </text>
+</svg>

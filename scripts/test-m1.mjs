@@ -1,0 +1,355 @@
+// M1 单元测试：归一化 + Markdown 生成 + 命名/设置开关（合成 fixture，不依赖网络）
+// 用法：node scripts/test-m1.mjs
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { DEFAULT_SETTINGS } from '../extension/shared/settings.js';
+import { formatDateLocal, slugify, sanitizeName, renderTemplate } from '../extension/shared/templates.js';
+import {
+  normalizeGraphqlTweet,
+  normalizeDomPayload,
+  expandText,
+  pickVideoVariant,
+  toOrigUrl,
+  extFromUrl,
+} from '../extension/shared/normalize.js';
+import { buildSaveJob, computeTitle } from '../extension/shared/markdown.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, '..');
+const loadFixture = (name) => JSON.parse(fs.readFileSync(path.join(ROOT, 'fixtures/synthetic', name), 'utf8'));
+const resultOf = (fx) => fx.data.tweetResult.result;
+
+const NOW = new Date('2026-12-23T03:00:00.000Z');
+const DATE = formatDateLocal(NOW);
+
+let passed = 0;
+let failed = 0;
+const failures = [];
+function test(name, fn) {
+  try {
+    fn();
+    passed += 1;
+    console.log(`PASS  ${name}`);
+  } catch (err) {
+    failed += 1;
+    failures.push({ name, error: err && err.message ? err.message : String(err) });
+    console.log(`FAIL  ${name}\n      ${err && err.message ? err.message : err}`);
+  }
+}
+
+const photosFx = loadFixture('tweet-photos-quote.json');
+const videoFx = loadFixture('tweet-video.json');
+const gifFx = loadFixture('tweet-gif.json');
+const noteFx = loadFixture('tweet-note.json');
+
+const photosPost = normalizeGraphqlTweet(resultOf(photosFx), { settings: DEFAULT_SETTINGS });
+const videoPost = normalizeGraphqlTweet(resultOf(videoFx), { settings: DEFAULT_SETTINGS });
+const gifPost = normalizeGraphqlTweet(resultOf(gifFx), { settings: DEFAULT_SETTINGS });
+const notePost = normalizeGraphqlTweet(resultOf(noteFx), { settings: DEFAULT_SETTINGS });
+
+// ---------------- 基础纯函数 ----------------
+test('工具函数：模板 / 清洗 / slug / 日期', () => {
+  assert.equal(renderTemplate('{date}_{handle}_{id}', { date: '2026-12-23', handle: 'NASA', id: '123' }), '2026-12-23_NASA_123');
+  assert.equal(renderTemplate('{seq}_{key}.{ext}', { seq: 'q01', key: '3_A', ext: 'jpg' }), 'q01_3_A.jpg');
+  assert.equal(sanitizeName('a/b:c*?"<>|  d'), 'a_b_c_d');
+  assert.equal(sanitizeName('附件'), '附件');
+  assert.equal(sanitizeName(''), 'untitled');
+  assert.equal(slugify('Hello World! 你好'), 'hello-world');
+  assert.equal(formatDateLocal(new Date(2026, 11, 23)), '2026-12-23');
+});
+
+test('expandText：展开 t.co、去掉媒体占位链接、保留 @ / # / 换行', () => {
+  const out = expandText('看 @某人 #话题 https://t.co/x https://t.co/m', [{ url: 'https://t.co/x', expanded_url: 'https://example.com/a' }], [
+    { url: 'https://t.co/m' },
+  ]);
+  assert.equal(out, '看 @某人 #话题 https://example.com/a');
+});
+
+test('toOrigUrl / extFromUrl：仅改写 twimg，本地地址原样保留', () => {
+  assert.equal(toOrigUrl('https://pbs.twimg.com/media/AAA?format=jpg&name=small'), 'https://pbs.twimg.com/media/AAA?format=jpg&name=orig');
+  assert.equal(toOrigUrl('https://pbs.twimg.com/media/AAA.jpg'), 'https://pbs.twimg.com/media/AAA.jpg?name=orig');
+  assert.equal(toOrigUrl('http://127.0.0.1:8787/media/photo1.png'), 'http://127.0.0.1:8787/media/photo1.png');
+  assert.equal(extFromUrl('https://pbs.twimg.com/media/AAA?format=png&name=orig', 'jpg'), 'png');
+  assert.equal(extFromUrl('http://127.0.0.1:8787/media/photo2.jpg', 'jpg'), 'jpg');
+});
+
+test('pickVideoVariant：过滤 HLS / 纯音频，按清晰度上限选最高码率', () => {
+  const variants = videoFx.data.tweetResult.result.legacy.extended_entities.media[0].video_info.variants;
+  assert.match(pickVideoVariant(variants, 1080).url, /1920x1080\/vid1080\.mp4(\?|$)/);
+  assert.match(pickVideoVariant(variants, 720).url, /1280x720\/vid720\.mp4(\?|$)/);
+  assert.match(pickVideoVariant(variants, 0).url, /1920x1080\/vid1080\.mp4(\?|$)/);
+  // 上限低于所有档位时取最小档，而不是不选或选最大
+  assert.match(pickVideoVariant(variants, 240).url, /640x360\/vid360\.mp4(\?|$)/);
+  assert.equal(pickVideoVariant([{ content_type: 'application/x-mpegURL', url: 'https://video.twimg.com/x.m3u8' }], 1080), null);
+});
+
+// ---------------- 归一化 ----------------
+test('图文 + 引用：解析字段、统计、图片 orig、引用递归', () => {
+  assert.equal(photosPost.id, '2034567890123');
+  assert.equal(photosPost.handle, 'NASA');
+  assert.equal(photosPost.author, 'NASA');
+  assert.equal(photosPost.url, 'https://x.com/NASA/status/2034567890123');
+  assert.equal(photosPost.publishedAt, '2026-12-22T08:00:00.000Z');
+  assert.equal(photosPost.text, '火星日落真的很美 🌅 https://example.com/mars');
+  assert.deepEqual(photosPost.stats, { likes: 1234, retweets: 56, replies: 7, bookmarks: 89, views: 10000 });
+  assert.equal(photosPost.media.length, 2);
+  assert.equal(photosPost.media[0].url, 'https://pbs.twimg.com/media/AAA?format=jpg&name=orig');
+  assert.equal(photosPost.media[0].ext, 'jpg');
+  assert.equal(photosPost.media[0].alt, '火星日落');
+  assert.equal(photosPost.media[1].url, 'https://pbs.twimg.com/media/AAB?format=png&name=orig');
+  assert.equal(photosPost.media[1].ext, 'png');
+  assert.ok(photosPost.quote, '应解析出引用推文');
+  assert.equal(photosPost.quote.handle, 'ESA');
+  assert.equal(photosPost.quote.author, 'European Space Agency');
+  assert.equal(photosPost.quote.text, '引用推文正文 #太空 https://example.org/esa');
+  assert.equal(photosPost.quote.media.length, 1);
+  assert.equal(photosPost.quote.media[0].url, 'https://pbs.twimg.com/media/QAA?format=jpg&name=orig');
+  assert.equal(photosPost.source, 'graphql');
+});
+
+test('Video：按 maxVideoHeight 选 mp4，poster 取 orig', () => {
+  assert.equal(videoPost.media.length, 1);
+  assert.equal(videoPost.media[0].kind, 'video');
+  assert.match(videoPost.media[0].url, /1920x1080\/vid1080\.mp4(\?|$)/);
+  assert.equal(videoPost.media[0].height, 1080);
+  assert.equal(videoPost.media[0].ext, 'mp4');
+  assert.equal(videoPost.media[0].poster, 'https://pbs.twimg.com/ext_tw_video_thumb/1/pu/img/poster.jpg?name=orig');
+  const p720 = normalizeGraphqlTweet(resultOf(videoFx), { settings: { maxVideoHeight: 720 } });
+  assert.match(p720.media[0].url, /1280x720\/vid720\.mp4(\?|$)/);
+  assert.equal(p720.media[0].height, 720);
+});
+
+test('GIF：animated_gif → mp4，kind=gif', () => {
+  assert.equal(gifPost.media[0].kind, 'gif');
+  assert.equal(gifPost.media[0].url, 'https://video.twimg.com/tweet_video/CCC.mp4');
+  assert.equal(gifPost.media[0].ext, 'mp4');
+  assert.equal(gifPost.media[0].poster, 'https://pbs.twimg.com/tweet_video_thumb/CCC.jpg?name=orig');
+});
+
+test('长推文（note_tweet）+ TweetWithVisibilityResults 包装：取全文与 entity_set 展开', () => {
+  assert.equal(notePost.id, '2040000000003');
+  assert.equal(notePost.author, '长文作者');
+  assert.equal(
+    notePost.text,
+    '这是完整长文第一段，包含 @朋友 与 #长文测试。\n\n第二段继续展开，末尾是链接 https://example.net/long-article'
+  );
+  assert.ok(!notePost.text.includes('旧版截断文本'));
+  assert.equal(notePost.stats.views, 8888);
+});
+
+test('DOM 兜底：normalizeDomPayload 生成最小 Post', () => {
+  const dom = {
+    id: '9999999999',
+    handle: 'DOMUser',
+    author: 'DOM 用户',
+    text: 'DOM 兜底文本 #测试\n第二行',
+    publishedAt: '2026-12-22T01:02:03.000Z',
+    stats: { likes: 12000, replies: 5, retweets: 2, bookmarks: 1, views: 300 },
+    media: [{ kind: 'photo', url: 'https://pbs.twimg.com/media/DOM?format=jpg&name=small', alt: '兜底图' }],
+  };
+  const post = normalizeDomPayload(dom, { settings: DEFAULT_SETTINGS });
+  assert.equal(post.source, 'dom');
+  assert.equal(post.url, 'https://x.com/DOMUser/status/9999999999');
+  assert.equal(post.handle, 'DOMUser');
+  assert.equal(post.media[0].url, 'https://pbs.twimg.com/media/DOM?format=jpg&name=orig');
+  assert.equal(post.media[0].ext, 'jpg');
+  assert.equal(normalizeDomPayload({ id: 'abc', text: 'x' }), null);
+});
+
+test('X Article 兜底：normalizeDomPayload 保留 /article/ 链接、type=article 与文章标题', () => {
+  const dom = {
+    id: '1234567890123456789',
+    url: 'https://x.com/AIFinderLab/article/1234567890123456789',
+    handle: 'AIFinderLab',
+    author: 'AI 折腾哥',
+    articleTitle: 'AI 一人公司：从 0 到 1 搭团队',
+    type: 'article',
+    text: '## 岗位怎么分\n\n- 先定流程\n- 再上工具',
+    publishedAt: '2026-12-22T06:30:00.000Z',
+    stats: { likes: 1237, retweets: 255, replies: 61, bookmarks: 1488, views: 82000 },
+    media: [{ kind: 'photo', url: 'https://pbs.twimg.com/media/ART?format=png', alt: '流程总览' }],
+  };
+  const post = normalizeDomPayload(dom, { settings: DEFAULT_SETTINGS });
+  assert.equal(post.source, 'dom');
+  assert.equal(post.type, 'article');
+  assert.equal(post.articleTitle, 'AI 一人公司：从 0 到 1 搭团队');
+  assert.equal(post.url, 'https://x.com/AIFinderLab/article/1234567890123456789');
+  assert.equal(post.handle, 'AIFinderLab');
+  assert.equal(post.author, 'AI 折腾哥');
+  assert.equal(post.stats.views, 82000);
+  assert.equal(post.media[0].url, 'https://pbs.twimg.com/media/ART?format=png&name=orig');
+
+  const built = buildSaveJob(post, DEFAULT_SETTINGS, { now: NOW });
+  assert.ok(built.markdown.includes('type: "article"'));
+  assert.ok(built.markdown.includes('# AI 一人公司：从 0 到 1 搭团队'));
+  assert.ok(built.markdown.includes('## 岗位怎么分'));
+  assert.equal(built.job.folderName, `${DATE}_AIFinderLab_1234567890123456789`);
+
+  // 未显式给类型/标题时仍是普通推文，不误标 article
+  const plain = normalizeDomPayload({ id: '42', handle: 'X', text: 'hi' });
+  assert.equal(plain.type, 'tweet');
+  assert.equal(plain.articleTitle, undefined);
+});
+
+// ---------------- Markdown 生成 ----------------
+test('图文 + 引用：默认设置生成完整 Markdown 与附件清单', () => {
+  const built = buildSaveJob(photosPost, DEFAULT_SETTINGS, { now: NOW });
+  const folder = `${DATE}_NASA_2034567890123`;
+  assert.equal(built.job.folderName, folder);
+  assert.equal(built.job.mdName, `${folder}.md`);
+  assert.equal(built.job.attachDirName, '附件');
+  assert.deepEqual(
+    built.job.media.map((m) => m.filename),
+    ['01_3_AAA.jpg', '02_3_AAB.png', 'q01_3_QAA.jpg']
+  );
+  assert.equal(built.job.media[0].url, 'https://pbs.twimg.com/media/AAA?format=jpg&name=orig');
+  assert.equal(built.job.media[2].url, 'https://pbs.twimg.com/media/QAA?format=jpg&name=orig');
+  assert.deepEqual(built.job.options, { concurrency: 2, retries: 1 });
+
+  const md = built.markdown;
+  assert.ok(md.startsWith('---\n'));
+  assert.ok(md.includes('title: "火星日落真的很美 🌅 https://example.com/mars"'));
+  assert.ok(md.includes('source: "https://x.com/NASA/status/2034567890123"'));
+  assert.ok(md.includes('author: "NASA"'));
+  assert.ok(md.includes('handle: "@NASA"'));
+  assert.ok(md.includes('published: "2026-12-22T08:00:00.000Z"'));
+  assert.ok(md.includes('saved: "2026-12-23T03:00:00.000Z"'));
+  assert.ok(md.includes('likes: 1234'));
+  assert.ok(md.includes('retweets: 56'));
+  assert.ok(md.includes('replies: 7'));
+  assert.ok(md.includes('bookmarks: 89'));
+  assert.ok(md.includes('views: 10000'));
+  assert.ok(md.includes('type: "tweet"'));
+  assert.ok(md.includes('# 火星日落真的很美 🌅 https://example.com/mars'));
+  assert.ok(md.includes('![火星日落](附件/01_3_AAA.jpg)'));
+  assert.ok(md.includes('![](附件/02_3_AAB.png)'));
+  assert.ok(md.includes('> **引用推文** @ESA（European Space Agency） · https://x.com/ESA/status/2034567890001'));
+  assert.ok(md.includes('> 引用推文正文 #太空 https://example.org/esa'));
+  assert.ok(md.includes('> ![引用图](附件/q01_3_QAA.jpg)'));
+  assert.ok(md.endsWith('\n'));
+  assert.ok(!md.includes('\r'));
+  assert.equal(built.title, '火星日落真的很美 🌅 https://example.com/mars');
+});
+
+test('Video：默认保存 mp4；关闭 saveVideos 改为原帖链接；仅 HLS 时退化为封面图', () => {
+  const built = buildSaveJob(videoPost, DEFAULT_SETTINGS, { now: NOW });
+  assert.deepEqual(built.job.media.map((m) => m.filename), ['01_7_BBB.mp4']);
+  assert.match(built.job.media[0].url, /1920x1080\/vid1080\.mp4(\?|$)/);
+  assert.ok(built.markdown.includes('[视频](附件/01_7_BBB.mp4)'));
+
+  const builtNoVideo = buildSaveJob(videoPost, { saveVideos: false }, { now: NOW });
+  assert.equal(builtNoVideo.job.media.length, 0);
+  assert.ok(builtNoVideo.markdown.includes('[视频（未保存）](https://x.com/Nature/status/2040000000001)'));
+
+  const noVariantPost = structuredClone(videoPost);
+  noVariantPost.media[0].url = null;
+  const builtPoster = buildSaveJob(noVariantPost, DEFAULT_SETTINGS, { now: NOW });
+  assert.deepEqual(builtPoster.job.media.map((m) => m.filename), ['01_7_BBB_poster.jpg']);
+  assert.equal(builtPoster.job.media[0].url, 'https://pbs.twimg.com/ext_tw_video_thumb/1/pu/img/poster.jpg?name=orig');
+  assert.ok(builtPoster.markdown.includes('![一段视频封面](附件/01_7_BBB_poster.jpg)'));
+  assert.ok(builtPoster.markdown.includes('[原帖链接](https://x.com/Nature/status/2040000000001)'));
+});
+
+test('GIF：默认保存 mp4 并用 GIF 链接语法', () => {
+  const built = buildSaveJob(gifPost, DEFAULT_SETTINGS, { now: NOW });
+  assert.deepEqual(built.job.media.map((m) => m.filename), ['01_16_CCC.mp4']);
+  assert.ok(built.markdown.includes('[GIF 动图](附件/01_16_CCC.mp4)'));
+});
+
+test('长推文标题：默认取首行；maxTitleLength 超长截断加省略号', () => {
+  assert.equal(notePost.articleTitle, undefined);
+  const built = buildSaveJob(notePost, { maxTitleLength: 12 }, { now: NOW });
+  assert.equal(built.title.length, 12);
+  assert.ok(built.title.endsWith('…'));
+  assert.ok(built.markdown.includes(`# ${built.title}`));
+  // {slug} 对纯中文标题为空时回退到推文 ID
+  const builtSlug = buildSaveJob(notePost, { folderTemplate: '{date}_{slug}' }, { now: NOW });
+  assert.equal(builtSlug.job.folderName, `${DATE}_2040000000003`);
+  const builtSlugEn = buildSaveJob(
+    { ...notePost, text: 'Hello World! 这是标题' },
+    { folderTemplate: '{date}_{slug}' },
+    { now: NOW }
+  );
+  assert.equal(builtSlugEn.job.folderName, `${DATE}_hello-world`);
+  assert.equal(computeTitle({ handle: 'x', text: '' }, 100), '@x 的推文');
+});
+
+test('开关：saveImages=false 改用远程原图链接，不下载附件', () => {
+  const built = buildSaveJob(photosPost, { saveImages: false }, { now: NOW });
+  assert.equal(built.job.media.length, 0);
+  assert.ok(built.markdown.includes('![火星日落](https://pbs.twimg.com/media/AAA?format=jpg&name=orig)'));
+  assert.ok(built.markdown.includes('![引用图](https://pbs.twimg.com/media/QAA?format=jpg&name=orig)'));
+  assert.ok(!built.markdown.includes('附件/'));
+});
+
+test('开关：saveQuotes=false 不输出引用；saveQuoteMedia=false 保留引用文字但不下载引用媒体', () => {
+  const noQuotePost = normalizeGraphqlTweet(resultOf(photosFx), { settings: { saveQuotes: false } });
+  assert.equal(noQuotePost.quote, null);
+  const builtNoQuote = buildSaveJob(noQuotePost, { saveQuotes: false }, { now: NOW });
+  assert.deepEqual(builtNoQuote.job.media.map((m) => m.filename), ['01_3_AAA.jpg', '02_3_AAB.png']);
+  assert.ok(!builtNoQuote.markdown.includes('引用推文'));
+
+  const builtNoQuoteMedia = buildSaveJob(photosPost, { saveQuoteMedia: false }, { now: NOW });
+  assert.deepEqual(builtNoQuoteMedia.job.media.map((m) => m.filename), ['01_3_AAA.jpg', '02_3_AAB.png']);
+  assert.ok(builtNoQuoteMedia.markdown.includes('> 引用推文正文 #太空 https://example.org/esa'));
+  assert.ok(!builtNoQuoteMedia.markdown.includes('q01_3_QAA'));
+});
+
+test('样式与自定义：Obsidian 链接 / 自定义目录名 / 命名模板 / 关闭 frontmatter 与统计', () => {
+  const obsidian = buildSaveJob(photosPost, { linkStyle: 'obsidian' }, { now: NOW });
+  assert.ok(obsidian.markdown.includes('![[附件/01_3_AAA.jpg]]'));
+  assert.ok(obsidian.markdown.includes('> ![[附件/q01_3_QAA.jpg]]'));
+  assert.ok(!obsidian.markdown.includes('![](附件/'));
+
+  const custom = buildSaveJob(
+    photosPost,
+    {
+      folderTemplate: '{date}-{handle}',
+      mdNameTemplate: '{id}',
+      attachDirName: 'media',
+      attachNameTemplate: '{seq}-{key}.{ext}',
+    },
+    { now: NOW }
+  );
+  assert.equal(custom.job.folderName, `${DATE}-NASA`);
+  assert.equal(custom.job.mdName, '2034567890123.md');
+  assert.equal(custom.job.attachDirName, 'media');
+  assert.deepEqual(custom.job.media.map((m) => m.filename), ['01-3_AAA.jpg', '02-3_AAB.png', 'q01-3_QAA.jpg']);
+  assert.ok(custom.markdown.includes('(media/01-3_AAA.jpg)'));
+
+  const minimal = buildSaveJob(photosPost, { includeFrontmatter: false, includeStats: false }, { now: NOW });
+  assert.ok(!minimal.markdown.startsWith('---'));
+  assert.ok(!minimal.markdown.includes('likes:'));
+  assert.ok(minimal.markdown.startsWith('# '));
+
+  const noStats = buildSaveJob(photosPost, { includeStats: false }, { now: NOW });
+  assert.ok(noStats.markdown.startsWith('---\n'));
+  assert.ok(noStats.markdown.includes('title: '));
+  assert.ok(!noStats.markdown.includes('likes:'));
+});
+
+test('重复附件名去重；无附件的纯文本推文不生成附件引用', () => {
+  const dupPost = structuredClone(photosPost);
+  dupPost.quote = null;
+  dupPost.media = [
+    { ...photosPost.media[0], key: 'Same' },
+    { ...photosPost.media[1], key: 'Same', ext: 'jpg' },
+  ];
+  const builtDup = buildSaveJob(dupPost, { folderTemplate: 'dup', mdNameTemplate: 'dup', attachNameTemplate: '{key}.{ext}' }, { now: NOW });
+  assert.deepEqual(builtDup.job.media.map((m) => m.filename), ['Same.jpg', 'Same-2.jpg']);
+
+  const textOnly = { ...photosPost, media: [], quote: null };
+  const builtText = buildSaveJob(textOnly, DEFAULT_SETTINGS, { now: NOW });
+  assert.equal(builtText.job.media.length, 0);
+  assert.ok(!builtText.markdown.includes('附件/'));
+});
+
+console.log(`\n结果：${passed}/${passed + failed} 通过`);
+if (failed) {
+  console.log('失败项：');
+  for (const f of failures) console.log(`- ${f.name}: ${f.error}`);
+  process.exit(1);
+}

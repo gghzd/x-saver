@@ -1,0 +1,126 @@
+{
+  "data": {
+    "tweetResult": {
+      "result": {
+        "__typename": "Tweet",
+        "rest_id": "2034567890123",
+        "core": {
+          "user_results": {
+            "result": {
+              "__typename": "User",
+              "legacy": { "screen_name": "NASA", "name": "NASA" },
+              "core": { "name": "NASA", "screen_name": "NASA" }
+            }
+          }
+        },
+        "views": { "count": "10000", "state": "EnabledWithCount" },
+        "legacy": {
+          "full_text": "火星日落真的很美 🌅 https://t.co/abc123",
+          "created_at": "Tue Dec 22 08:00:00 +0000 2026",
+          "favorite_count": 1234,
+          "retweet_count": 56,
+          "reply_count": 7,
+          "bookmark_count": 89,
+          "lang": "zh",
+          "entities": {
+            "urls": [
+              {
+                "url": "https://t.co/abc123",
+                "expanded_url": "https://example.com/mars",
+                "display_url": "example.com/mars"
+              }
+            ],
+            "media": [
+              {
+                "type": "photo",
+                "media_key": "3_AAA",
+                "media_url_https": "https://pbs.twimg.com/media/AAA?format=jpg&name=small",
+                "url": "https://t.co/media1",
+                "ext_alt_text": "火星日落",
+                "original_info": { "width": 1600, "height": 900 }
+              },
+              {
+                "type": "photo",
+                "media_key": "3_AAB",
+                "media_url_https": "https://pbs.twimg.com/media/AAB?format=png&name=small",
+                "url": "https://t.co/media2",
+                "original_info": { "width": 800, "height": 600 }
+              }
+            ]
+          },
+          "extended_entities": {
+            "media": [
+              {
+                "type": "photo",
+                "media_key": "3_AAA",
+                "media_url_https": "https://pbs.twimg.com/media/AAA?format=jpg&name=small",
+                "url": "https://t.co/media1",
+                "ext_alt_text": "火星日落",
+                "original_info": { "width": 1600, "height": 900 }
+              },
+              {
+                "type": "photo",
+                "media_key": "3_AAB",
+                "media_url_https": "https://pbs.twimg.com/media/AAB?format=png&name=small",
+                "url": "https://t.co/media2",
+                "original_info": { "width": 800, "height": 600 }
+              }
+            ]
+          },
+          "quoted_status_result": {
+            "result": {
+              "__typename": "Tweet",
+              "rest_id": "2034567890001",
+              "core": {
+                "user_results": {
+                  "result": {
+                    "legacy": { "screen_name": "ESA", "name": "European Space Agency" },
+                    "core": { "name": "European Space Agency", "screen_name": "ESA" }
+                  }
+                }
+              },
+              "views": { "count": "500" },
+              "legacy": {
+                "full_text": "引用推文正文 #太空 https://t.co/quoteurl",
+                "created_at": "Mon Dec 21 10:30:00 +0000 2026",
+                "favorite_count": 10,
+                "retweet_count": 2,
+                "reply_count": 1,
+                "bookmark_count": 3,
+                "entities": {
+                  "urls": [
+                    {
+                      "url": "https://t.co/quoteurl",
+                      "expanded_url": "https://example.org/esa",
+                      "display_url": "example.org/esa"
+                    }
+                  ],
+                  "media": [
+                    {
+                      "type": "photo",
+                      "media_key": "3_QAA",
+                      "media_url_https": "https://pbs.twimg.com/media/QAA?format=jpg&name=orig",
+                      "url": "https://t.co/qmedia",
+                      "ext_alt_text": "引用图"
+                    }
+                  ]
+                },
+                "extended_entities": {
+                  "media": [
+                    {
+                      "type": "photo",
+                      "media_key": "3_QAA",
+                      "media_url_https": "https://pbs.twimg.com/media/QAA?format=jpg&name=orig",
+                      "url": "https://t.co/qmedia",
+                      "ext_alt_text": "引用图"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

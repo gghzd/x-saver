@@ -1,0 +1,47 @@
+{
+  "data": {
+    "tweetResult": {
+      "result": {
+        "__typename": "Tweet",
+        "rest_id": "2040000000002",
+        "core": {
+          "user_results": {
+            "result": {
+              "legacy": { "screen_name": "Cats", "name": "Cats of X" },
+              "core": { "name": "Cats of X", "screen_name": "Cats" }
+            }
+          }
+        },
+        "legacy": {
+          "full_text": "动图测试",
+          "created_at": "Sun Dec 20 09:00:00 +0000 2026",
+          "favorite_count": 99,
+          "retweet_count": 8,
+          "reply_count": 3,
+          "bookmark_count": 12,
+          "entities": {},
+          "extended_entities": {
+            "media": [
+              {
+                "type": "animated_gif",
+                "media_key": "16_CCC",
+                "media_url_https": "https://pbs.twimg.com/tweet_video_thumb/CCC.jpg",
+                "url": "https://t.co/gifmedia",
+                "video_info": {
+                  "aspect_ratio": [16, 9],
+                  "variants": [
+                    {
+                      "bitrate": 0,
+                      "content_type": "video/mp4",
+                      "url": "https://video.twimg.com/tweet_video/CCC.mp4"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

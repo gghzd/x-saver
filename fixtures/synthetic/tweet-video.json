@@ -1,0 +1,112 @@
+{
+  "data": {
+    "tweetResult": {
+      "result": {
+        "__typename": "Tweet",
+        "rest_id": "2040000000001",
+        "core": {
+          "user_results": {
+            "result": {
+              "legacy": { "screen_name": "Nature", "name": "Nature" },
+              "core": { "name": "Nature", "screen_name": "Nature" }
+            }
+          }
+        },
+        "views": { "count": "42,000" },
+        "legacy": {
+          "full_text": "一段视频 https://t.co/vidlink",
+          "created_at": "Sun Dec 20 12:00:00 +0000 2026",
+          "favorite_count": 2100,
+          "retweet_count": 300,
+          "reply_count": 40,
+          "bookmark_count": 150,
+          "entities": {
+            "urls": [
+              { "url": "https://t.co/vidlink", "expanded_url": "https://example.com/video", "display_url": "example.com/video" }
+            ],
+            "media": [
+              {
+                "type": "video",
+                "media_key": "7_BBB",
+                "media_url_https": "https://pbs.twimg.com/ext_tw_video_thumb/1/pu/img/poster.jpg?name=small",
+                "url": "https://t.co/vmedia",
+                "ext_alt_text": "一段视频封面",
+                "video_info": {
+                  "aspect_ratio": [16, 9],
+                  "duration_millis": 60000,
+                  "variants": [
+                    {
+                      "bitrate": 2176000,
+                      "content_type": "video/mp4",
+                      "url": "https://video.twimg.com/ext_tw_video/1/pu/vid/1920x1080/vid1080.mp4?tag=12"
+                    },
+                    {
+                      "bitrate": 832000,
+                      "content_type": "video/mp4",
+                      "url": "https://video.twimg.com/ext_tw_video/1/pu/vid/1280x720/vid720.mp4?tag=12"
+                    },
+                    {
+                      "bitrate": 256000,
+                      "content_type": "video/mp4",
+                      "url": "https://video.twimg.com/ext_tw_video/1/pu/vid/640x360/vid360.mp4?tag=12"
+                    },
+                    {
+                      "bitrate": 128000,
+                      "content_type": "video/mp4",
+                      "url": "https://video.twimg.com/ext_tw_video/1/pu/vid/audio/aud/audio.mp4?tag=12"
+                    },
+                    {
+                      "content_type": "application/x-mpegURL",
+                      "url": "https://video.twimg.com/ext_tw_video/1/pu/pl/playlist.m3u8?tag=12"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "extended_entities": {
+            "media": [
+              {
+                "type": "video",
+                "media_key": "7_BBB",
+                "media_url_https": "https://pbs.twimg.com/ext_tw_video_thumb/1/pu/img/poster.jpg?name=small",
+                "url": "https://t.co/vmedia",
+                "ext_alt_text": "一段视频封面",
+                "video_info": {
+                  "aspect_ratio": [16, 9],
+                  "duration_millis": 60000,
+                  "variants": [
+                    {
+                      "bitrate": 2176000,
+                      "content_type": "video/mp4",
+                      "url": "https://video.twimg.com/ext_tw_video/1/pu/vid/1920x1080/vid1080.mp4?tag=12"
+                    },
+                    {
+                      "bitrate": 832000,
+                      "content_type": "video/mp4",
+                      "url": "https://video.twimg.com/ext_tw_video/1/pu/vid/1280x720/vid720.mp4?tag=12"
+                    },
+                    {
+                      "bitrate": 256000,
+                      "content_type": "video/mp4",
+                      "url": "https://video.twimg.com/ext_tw_video/1/pu/vid/640x360/vid360.mp4?tag=12"
+                    },
+                    {
+                      "bitrate": 128000,
+                      "content_type": "video/mp4",
+                      "url": "https://video.twimg.com/ext_tw_video/1/pu/vid/audio/aud/audio.mp4?tag=12"
+                    },
+                    {
+                      "content_type": "application/x-mpegURL",
+                      "url": "https://video.twimg.com/ext_tw_video/1/pu/pl/playlist.m3u8?tag=12"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

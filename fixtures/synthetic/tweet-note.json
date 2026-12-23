@@ -1,0 +1,49 @@
+{
+  "data": {
+    "tweetResult": {
+      "result": {
+        "__typename": "TweetWithVisibilityResults",
+        "tweet": {
+          "__typename": "Tweet",
+          "rest_id": "2040000000003",
+          "core": {
+            "user_results": {
+              "result": {
+                "legacy": { "screen_name": "Writer", "name": "长文作者" },
+                "core": { "name": "长文作者", "screen_name": "Writer" }
+              }
+            }
+          },
+          "views": { "count": "8888" },
+          "legacy": {
+            "full_text": "这是旧版截断文本… https://t.co/trunc",
+            "created_at": "Sat Dec 19 15:45:00 +0000 2026",
+            "favorite_count": 500,
+            "retweet_count": 100,
+            "reply_count": 20,
+            "bookmark_count": 60,
+            "entities": { "urls": [] },
+            "note_tweet": {
+              "note_tweet_results": {
+                "result": {
+                  "text": "这是完整长文第一段，包含 @朋友 与 #长文测试。\n\n第二段继续展开，末尾是链接 https://t.co/noteurl",
+                  "entity_set": {
+                    "urls": [
+                      {
+                        "url": "https://t.co/noteurl",
+                        "expanded_url": "https://example.net/long-article",
+                        "display_url": "example.net/long-article"
+                      }
+                    ],
+                    "hashtags": [{ "text": "长文测试" }],
+                    "mentions": [{ "screen_name": "朋友" }]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

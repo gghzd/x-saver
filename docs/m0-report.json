@@ -1,0 +1,420 @@
+{
+  "verifiedAt": "2026-12-23T05:37:50.681Z",
+  "browser": {
+    "name": "Microsoft Edge",
+    "version": "Edg/159.0.4402.72",
+    "headless": true,
+    "executable": "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge"
+  },
+  "extensionId": "apmmabfapoggjlfdllgkafdoolbbfock",
+  "server": "http://127.0.0.1:8788",
+  "serverStats": {
+    "/media/photo1.png": 3,
+    "/media/photo2.jpg": 2,
+    "/media/clip.mp4": 2,
+    "/stats": 3,
+    "/media/missing.jpg": 1,
+    "/manifest.json": 1
+  },
+  "result": {
+    "startedAt": "2026-12-23T05:37:50.004Z",
+    "server": "http://127.0.0.1:8788",
+    "checks": [
+      {
+        "name": "目录句柄存入 IndexedDB 并读回",
+        "pass": true,
+        "detail": "directory:m0-selftest-demo"
+      },
+      {
+        "name": "queryPermission 返回 granted",
+        "pass": true,
+        "detail": "granted"
+      },
+      {
+        "name": "测试媒体服务可达",
+        "pass": true,
+        "detail": "http://127.0.0.1:8788"
+      },
+      {
+        "name": "Service Worker 拉起 Offscreen 文档",
+        "pass": true,
+        "detail": true
+      },
+      {
+        "name": "首次保存全部附件成功",
+        "pass": true,
+        "detail": {
+          "ok": true,
+          "attachments": 3,
+          "errors": []
+        }
+      },
+      {
+        "name": "目录结构：帖子目录 / md / 附件/ / 媒体文件",
+        "pass": true,
+        "detail": {
+          "expectedAttachPaths": [
+            "2026-12-23_风之旅人_2034567890123/附件/01_photo.png",
+            "2026-12-23_风之旅人_2034567890123/附件/02_photo.jpg",
+            "2026-12-23_风之旅人_2034567890123/附件/03_clip.mp4"
+          ],
+          "tree": [
+            "2026-12-23_风之旅人_2034567890123/",
+            "2026-12-23_风之旅人_2034567890123/2026-12-23_风之旅人_2034567890123.md (503B)",
+            "2026-12-23_风之旅人_2034567890123/附件/",
+            "2026-12-23_风之旅人_2034567890123/附件/01_photo.png (338114B)",
+            "2026-12-23_风之旅人_2034567890123/附件/02_photo.jpg (180022B)",
+            "2026-12-23_风之旅人_2034567890123/附件/03_clip.mp4 (25165824B)"
+          ]
+        }
+      },
+      {
+        "name": "中文目录名与 附件/ 原样保留（未做 Unicode 规范化损坏）",
+        "pass": true,
+        "detail": "2026-12-23_风之旅人_2034567890123/附件/"
+      },
+      {
+        "name": "Markdown 内容逐字节一致",
+        "pass": true,
+        "detail": "413 chars"
+      },
+      {
+        "name": "附件字节数与原文件一致",
+        "pass": true,
+        "detail": [
+          {
+            "file": "01_photo.png",
+            "expectedBytes": 338114,
+            "actualBytes": 338114,
+            "shaOk": true
+          },
+          {
+            "file": "02_photo.jpg",
+            "expectedBytes": 180022,
+            "actualBytes": 180022,
+            "shaOk": true
+          },
+          {
+            "file": "03_clip.mp4",
+            "expectedBytes": 25165824,
+            "actualBytes": 25165824,
+            "shaOk": true
+          }
+        ]
+      },
+      {
+        "name": "附件 SHA-256 与原文件一致",
+        "pass": true,
+        "detail": [
+          {
+            "file": "01_photo.png",
+            "expectedBytes": 338114,
+            "actualBytes": 338114,
+            "shaOk": true
+          },
+          {
+            "file": "02_photo.jpg",
+            "expectedBytes": 180022,
+            "actualBytes": 180022,
+            "shaOk": true
+          },
+          {
+            "file": "03_clip.mp4",
+            "expectedBytes": 25165824,
+            "actualBytes": 25165824,
+            "shaOk": true
+          }
+        ]
+      },
+      {
+        "name": "重复保存：3 个附件全部跳过、0 次媒体请求",
+        "pass": true,
+        "detail": {
+          "skipped": [
+            "01_photo.png",
+            "02_photo.jpg",
+            "03_clip.mp4"
+          ],
+          "attachments": 0,
+          "hitsBefore": {
+            "/media/photo1.png": 1,
+            "/media/photo2.jpg": 1,
+            "/media/clip.mp4": 1
+          },
+          "hitsAfter": {
+            "/media/photo1.png": 1,
+            "/media/photo2.jpg": 1,
+            "/media/clip.mp4": 1
+          }
+        }
+      },
+      {
+        "name": "部分失败：返回 partial=true、1 个 HTTP_404 错误",
+        "pass": true,
+        "detail": {
+          "ok": false,
+          "partial": true,
+          "errors": [
+            {
+              "filename": "01_missing.jpg",
+              "code": "HTTP_404",
+              "message": "下载失败 HTTP 404: http://127.0.0.1:8788/media/missing.jpg"
+            }
+          ],
+          "attachments": [
+            {
+              "filename": "02_photo.png",
+              "bytes": 338114,
+              "ms": 18
+            }
+          ]
+        }
+      },
+      {
+        "name": "部分失败：失败附件不落盘，其余附件与 md 正常写入",
+        "pass": true,
+        "detail": {
+          "tree3": [
+            "2026-12-23_风之旅人_2034567890123/",
+            "2026-12-23_风之旅人_2034567890123/2026-12-23_风之旅人_2034567890123.md",
+            "2026-12-23_风之旅人_2034567890123/附件/",
+            "2026-12-23_风之旅人_2034567890123/附件/01_photo.png",
+            "2026-12-23_风之旅人_2034567890123/附件/02_photo.jpg",
+            "2026-12-23_风之旅人_2034567890123/附件/03_clip.mp4",
+            "2026-12-23_失败用例_2034567890999/",
+            "2026-12-23_失败用例_2034567890999/2026-12-23_失败用例_2034567890999.md",
+            "2026-12-23_失败用例_2034567890999/附件/",
+            "2026-12-23_失败用例_2034567890999/附件/02_photo.png"
+          ]
+        }
+      }
+    ],
+    "timings": {
+      "firstWallMs": 177,
+      "totalBytes": 25683960,
+      "saveMs": 166,
+      "mbPerSec": 147.56,
+      "perAttachment": [
+        {
+          "filename": "01_photo.png",
+          "bytes": 338114,
+          "ms": 28
+        },
+        {
+          "filename": "02_photo.jpg",
+          "bytes": 180022,
+          "ms": 4
+        },
+        {
+          "filename": "03_clip.mp4",
+          "bytes": 25165824,
+          "ms": 133
+        }
+      ]
+    },
+    "runs": {
+      "first": {
+        "ok": true,
+        "partial": false,
+        "rootName": "m0-selftest-demo",
+        "postPath": "2026-12-23_风之旅人_2034567890123",
+        "attachments": [
+          {
+            "filename": "01_photo.png",
+            "bytes": 338114,
+            "ms": 28
+          },
+          {
+            "filename": "02_photo.jpg",
+            "bytes": 180022,
+            "ms": 4
+          },
+          {
+            "filename": "03_clip.mp4",
+            "bytes": 25165824,
+            "ms": 133
+          }
+        ],
+        "skipped": [],
+        "errors": [],
+        "md": {
+          "name": "2026-12-23_风之旅人_2034567890123.md",
+          "bytes": 503
+        },
+        "ms": 166,
+        "orchestrationMs": 177,
+        "offscreenAlive": true
+      },
+      "second": {
+        "ok": true,
+        "partial": false,
+        "rootName": "m0-selftest-demo",
+        "postPath": "2026-12-23_风之旅人_2034567890123",
+        "attachments": [],
+        "skipped": [
+          "01_photo.png",
+          "02_photo.jpg",
+          "03_clip.mp4"
+        ],
+        "errors": [],
+        "md": {
+          "name": "2026-12-23_风之旅人_2034567890123.md",
+          "bytes": 503
+        },
+        "ms": 27,
+        "orchestrationMs": 28,
+        "offscreenAlive": true
+      },
+      "partial": {
+        "ok": false,
+        "partial": true,
+        "rootName": "m0-selftest-demo",
+        "postPath": "2026-12-23_失败用例_2034567890999",
+        "attachments": [
+          {
+            "filename": "02_photo.png",
+            "bytes": 338114,
+            "ms": 18
+          }
+        ],
+        "skipped": [],
+        "errors": [
+          {
+            "filename": "01_missing.jpg",
+            "code": "HTTP_404",
+            "message": "下载失败 HTTP 404: http://127.0.0.1:8788/media/missing.jpg"
+          }
+        ],
+        "md": {
+          "name": "2026-12-23_失败用例_2034567890999.md",
+          "bytes": 472
+        },
+        "ms": 27,
+        "orchestrationMs": 28,
+        "offscreenAlive": true
+      }
+    },
+    "tree": [
+      "2026-12-23_风之旅人_2034567890123/",
+      "2026-12-23_风之旅人_2034567890123/2026-12-23_风之旅人_2034567890123.md (503B)",
+      "2026-12-23_风之旅人_2034567890123/附件/",
+      "2026-12-23_风之旅人_2034567890123/附件/01_photo.png (338114B)",
+      "2026-12-23_风之旅人_2034567890123/附件/02_photo.jpg (180022B)",
+      "2026-12-23_风之旅人_2034567890123/附件/03_clip.mp4 (25165824B)"
+    ],
+    "runtime": {
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0",
+      "extensionVersion": "0.4.0",
+      "sw": "n/a",
+      "opfsPermission": "granted",
+      "offscreenAliveAfter": true,
+      "opfsTreeAfter": [
+        "2026-12-23_风之旅人_2034567890123/",
+        "2026-12-23_风之旅人_2034567890123/2026-12-23_风之旅人_2034567890123.md (503B)",
+        "2026-12-23_风之旅人_2034567890123/附件/",
+        "2026-12-23_风之旅人_2034567890123/附件/01_photo.png (338114B)",
+        "2026-12-23_风之旅人_2034567890123/附件/02_photo.jpg (180022B)",
+        "2026-12-23_风之旅人_2034567890123/附件/03_clip.mp4 (25165824B)"
+      ]
+    },
+    "passed": 13,
+    "total": 13,
+    "allPassed": true,
+    "finishedAt": "2026-12-23T05:37:50.409Z"
+  },
+  "writeResult": {
+    "startedAt": "2026-12-23T05:37:50.467Z",
+    "server": "http://127.0.0.1:8788",
+    "checks": [
+      {
+        "name": "保存目录已设置",
+        "pass": true,
+        "detail": "m0-demo（granted）"
+      },
+      {
+        "name": "保存目录权限为 granted",
+        "pass": true,
+        "detail": "granted"
+      },
+      {
+        "name": "测试媒体服务可达",
+        "pass": true,
+        "detail": "http://127.0.0.1:8788"
+      },
+      {
+        "name": "写入成功（新写入或已存在被跳过）",
+        "pass": true,
+        "detail": {
+          "ok": true,
+          "attachments": 3,
+          "skipped": 0,
+          "errors": [],
+          "ms": 50,
+          "wallMs": 50
+        }
+      },
+      {
+        "name": "目录结构（帖子目录 / md / 附件/ / 3 个媒体）与字节数一致",
+        "pass": true,
+        "detail": {
+          "folder": "2026-12-23_当前目录试写_2034567890123",
+          "tree": [
+            "2026-12-23_当前目录试写_2034567890123/",
+            "2026-12-23_当前目录试写_2034567890123/2026-12-23_当前目录试写_2034567890123.md (509B)",
+            "2026-12-23_当前目录试写_2034567890123/附件/",
+            "2026-12-23_当前目录试写_2034567890123/附件/01_photo.png (338114B)",
+            "2026-12-23_当前目录试写_2034567890123/附件/02_photo.jpg (180022B)",
+            "2026-12-23_当前目录试写_2034567890123/附件/03_clip.mp4 (25165824B)"
+          ]
+        }
+      },
+      {
+        "name": "附件 SHA-256 一致",
+        "pass": true,
+        "detail": null
+      },
+      {
+        "name": "Markdown 内容逐字节一致",
+        "pass": true,
+        "detail": "411 chars"
+      }
+    ],
+    "passed": 7,
+    "total": 7,
+    "allPassed": true,
+    "run": {
+      "ok": true,
+      "partial": false,
+      "rootName": "m0-demo",
+      "postPath": "2026-12-23_当前目录试写_2034567890123",
+      "attachments": [
+        {
+          "filename": "01_photo.png",
+          "bytes": 338114,
+          "ms": 3
+        },
+        {
+          "filename": "02_photo.jpg",
+          "bytes": 180022,
+          "ms": 4
+        },
+        {
+          "filename": "03_clip.mp4",
+          "bytes": 25165824,
+          "ms": 41
+        }
+      ],
+      "skipped": [],
+      "errors": [],
+      "md": {
+        "name": "2026-12-23_当前目录试写_2034567890123.md",
+        "bytes": 509
+      },
+      "ms": 50,
+      "orchestrationMs": 50,
+      "offscreenAlive": true
+    },
+    "wallMs": 50,
+    "finishedAt": "2026-12-23T05:37:50.566Z"
+  }
+}

@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>X Saver · 设置</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f6f7f9;
+        --card: #ffffff;
+        --text: #1c1f23;
+        --muted: #5f6772;
+        --border: #dfe3e8;
+        --ok: #0f7b3f;
+        --bad: #b3261e;
+        --warn: #a15c00;
+        --accent: #1f5eff;
+        --code-bg: #f0f2f5;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #16181c;
+          --card: #1f2328;
+          --text: #e8eaed;
+          --muted: #9aa3ad;
+          --border: #343a42;
+          --ok: #4cc27a;
+          --bad: #f28b82;
+          --warn: #f5b95c;
+          --accent: #7aa2ff;
+          --code-bg: #14171a;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font: 14px/1.6 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      }
+      main { max-width: 920px; margin: 0 auto; padding: 28px 20px 3px; }
+      h1 { font-size: 20px; font-weight: 600; margin: 0 0 4px; }
+      h2 { font-size: 15px; font-weight: 600; margin: 0 0 12px; }
+      h3 { font-size: 13.5px; font-weight: 600; margin: 18px 0 8px; color: var(--text); }
+      .sub { color: var(--muted); margin: 0 0 16px; }
+      .tabs {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 10px 0;
+        margin-bottom: 8px;
+        background: var(--bg);
+      }
+      .tabs a {
+        color: var(--text);
+        text-decoration: none;
+        border: 1px solid var(--border);
+        background: var(--card);
+        border-radius: 999px;
+        padding: 4px 12px;
+        font-size: 13px;
+      }
+      .tabs a:hover { border-color: var(--accent); color: var(--accent); }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 18px 20px;
+        margin-bottom: 16px;
+        scroll-margin-top: 64px;
+      }
+      .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+      button {
+        font: inherit;
+        padding: 7px 14px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--card);
+        color: var(--text);
+        cursor: pointer;
+      }
+      button:hover { border-color: var(--accent); }
+      button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+      button.danger { color: var(--bad); }
+      button:disabled { opacity: 0.55; cursor: default; }
+      input[type="text"], input[type="password"], input[type="number"], select {
+        font: inherit;
+        padding: 7px 10px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--card);
+        color: var(--text);
+        min-width: 0;
+      }
+      input[type="text"], input[type="password"] { width: 100%; }
+      input[type="number"] { width: 110px; }
+      select { padding-right: 24px; }
+      input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 10px 22px;
+      }
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        margin-bottom: 10px;
+      }
+      .field > label, .field > .label { font-size: 13px; color: var(--muted); }
+      .field .desc { font-size: 12px; color: var(--muted); }
+      .inline { display: flex; align-items: center; gap: 8px; }
+      .check {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        padding: 6px 0;
+        font-size: 13.5px;
+      }
+      .check input { margin-top: 3px; accent-color: var(--accent); }
+      .check small { display: block; color: var(--muted); font-size: 12px; font-weight: 400; }
+      .kv { display: grid; grid-template-columns: 96px 1fr; gap: 4px 12px; margin: 0; }
+      .kv dt { color: var(--muted); }
+      .kv dd { margin: 0; word-break: break-all; }
+      pre {
+        background: var(--code-bg);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 12px 14px;
+        margin: 12px 0 0;
+        overflow: auto;
+        max-height: 420px;
+        font: 12px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+      .log { max-height: 180px; }
+      .preview { max-height: 180px; }
+      .pass { color: var(--ok); font-weight: 600; }
+      .fail { color: var(--bad); font-weight: 600; }
+      .warn-text { color: var(--warn); }
+      .hint { color: var(--muted); font-size: 12.5px; margin: 10px 0 0; }
+      .pill {
+        display: inline-block;
+        padding: 1px 9px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        font-size: 12px;
+        color: var(--muted);
+      }
+      details.adv { margin-top: 6px; }
+      details.adv summary { cursor: pointer; color: var(--muted); font-size: 12.5px; }
+      #settings-status { margin-left: auto; font-size: 12px; color: var(--ok); }
+      #settings-status.err { color: var(--bad); }
+      .fm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px 16px; }
+      .fm-grid .field { margin-bottom: 4px; }
+      .status-box { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-top: 10px; font-size: 13px; white-space: pre-line; }
+      .status-box.pass { border-color: var(--ok); }
+      .status-box.warn { border-color: #d98b00; background: rgba(217, 139, 0, 0.08); }
+      .status-box.fail { border-color: var(--bad); background: rgba(217, 48, 37, 0.06); }
+      .foot { color: var(--muted); font-size: 12px; text-align: center; padding: 8px 0 24px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>X Saver <span id="ver" class="pill">v—</span></h1>
+      <p class="sub">一键保存 X 推文（正文 / 图片 / 视频）为本地 Markdown，并可把保存记录同步到飞书多维表格。</p>
+
+      <nav class="tabs">
+        <a href="#dir">保存目录</a>
+        <a href="#settings">保存设置</a>
+        <a href="#feishu">飞书同步</a>
+        <a href="#diag-section">自检与诊断</a>
+        <a href="#log-box">日志</a>
+      </nav>
+
+      <section class="card" id="dir">
+        <h2>1. 保存目录</h2>
+        <dl class="kv">
+          <dt>当前目录</dt>
+          <dd id="dir-name">未设置</dd>
+          <dt>来源</dt>
+          <dd id="dir-kind">—</dd>
+          <dt>权限</dt>
+          <dd id="dir-perm">—</dd>
+        </dl>
+        <div class="row" style="margin-top: 14px">
+          <button id="btn-pick" class="primary">选择本地文件夹（真实目录）</button>
+          <button id="btn-opfs">初始化演示目录（OPFS）</button>
+          <button id="btn-reauth">重新授权</button>
+          <button id="btn-clear">清除</button>
+        </div>
+        <p class="hint">
+          「选择本地文件夹」走真实的 showDirectoryPicker + 授权弹窗；「初始化演示目录（OPFS）」把当前目录切到浏览器内部沙箱目录。
+          重启浏览器后目录权限会回到未授权状态（Chrome 安全模型），到弹窗点「恢复目录授权」即可。
+          真实目录是否可写，用下方「在当前保存目录试写」验证（会真的写进你选的目录）；「运行自检」只使用自己的 OPFS 沙箱，不会改动当前保存目录。
+        </p>
+      </section>
+
+      <section class="card" id="settings">
+        <h2>2. 保存设置 <span class="hint" style="font-weight: 400">（修改后自动保存并立即生效，无需重启扩展）</span></h2>
+
+        <h3>命名与模板</h3>
+        <div class="grid">
+          <div class="field">
+            <label for="set-folderTemplate">帖子文件夹模板</label>
+            <input id="set-folderTemplate" type="text" data-setting="folderTemplate" spellcheck="false" />
+          </div>
+          <div class="field">
+            <label for="set-mdNameTemplate">Markdown 文件名模板（可省略 .md）</label>
+            <input id="set-mdNameTemplate" type="text" data-setting="mdNameTemplate" spellcheck="false" />
+          </div>
+          <div class="field">
+            <label for="set-attachDirName">附件目录名</label>
+            <input id="set-attachDirName" type="text" data-setting="attachDirName" spellcheck="false" />
+          </div>
+          <div class="field">
+            <label for="set-attachNameTemplate">附件文件名模板</label>
+            <input id="set-attachNameTemplate" type="text" data-setting="attachNameTemplate" spellcheck="false" />
+          </div>
+        </div>
+        <p class="hint">
+          占位符：<code>{date}</code> 本地日期、<code>{handle}</code> 作者账号、<code>{id}</code> 推文 ID、<code>{title}</code> 标题、<code>{slug}</code> ASCII 短名、<code>{author}</code> 作者名；
+          附件额外支持 <code>{seq}</code> 序号、<code>{n}</code> 数字序号、<code>{key}</code> 媒体标识、<code>{ext}</code> 扩展名。中文 / 非法字符会自动清洗。
+        </p>
+        <pre id="name-preview" class="preview">模板预览计算中…</pre>
+
+        <h3>内容</h3>
+        <div class="grid">
+          <div>
+            <label class="check"><input type="checkbox" data-setting="saveImages" /><span>保存图片<small>关闭后 Markdown 里只保留原图链接，不下载到 附件/</small></span></label>
+            <label class="check"><input type="checkbox" data-setting="saveVideos" /><span>保存视频 / GIF<small>优先下载 mp4 最高码率（受清晰度上限限制）</small></span></label>
+            <label class="check"><input type="checkbox" data-setting="saveQuotes" /><span>保存引用推文<small>正文后以引用块写出来源推文</small></span></label>
+            <label class="check"><input type="checkbox" data-setting="saveQuoteMedia" /><span>保存引用推文里的媒体<small>文件名以 q 开头，如 q01_xxx.jpg</small></span></label>
+          </div>
+          <div>
+            <label class="check"><input type="checkbox" data-setting="includeFrontmatter" /><span>写入 YAML frontmatter<small>标题 / 来源 / 作者 / 时间 / 互动数</small></span></label>
+            <label class="check"><input type="checkbox" data-setting="includeStats" /><span>frontmatter 包含互动数<small>点赞 / 转帖 / 回复 / 收藏 / 浏览</small></span></label>
+            <label class="check"><input type="checkbox" data-setting="skipExisting" /><span>重复保存时跳过已存在附件<small>幂等：再次保存只更新 Markdown，不重复下载</small></span></label>
+          </div>
+        </div>
+        <div class="grid" style="margin-top: 10px">
+          <div class="field">
+            <label for="set-maxVideoHeight">视频清晰度上限</label>
+            <select id="set-maxVideoHeight" data-setting="maxVideoHeight" data-kind="number">
+              <option value="0">不限制（最高档）</option>
+              <option value="720">720p</option>
+              <option value="1080">1080p</option>
+              <option value="2160">2160p（4K）</option>
+            </select>
+            <span class="desc">只影响从 X 提供的 mp4 变体里选哪一档。</span>
+          </div>
+          <div class="field">
+            <label for="set-linkStyle">附件链接样式</label>
+            <select id="set-linkStyle" data-setting="linkStyle">
+              <option value="markdown">标准 Markdown（![alt](附件/…)）</option>
+              <option value="obsidian">Obsidian 嵌入（![[附件/…]]）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="set-maxTitleLength">标题最大长度（字符）</label>
+            <input id="set-maxTitleLength" type="number" min="4" max="300" data-setting="maxTitleLength" data-kind="number" />
+            <span class="desc">超出会截断并加「…」，同时影响 {title} 模板变量。</span>
+          </div>
+        </div>
+
+        <h3>下载</h3>
+        <div class="grid">
+          <div class="field">
+            <label for="set-downloadConcurrency">附件并发下载数（1–4）</label>
+            <input id="set-downloadConcurrency" type="number" min="1" max="4" data-setting="downloadConcurrency" data-kind="number" />
+          </div>
+          <div class="field">
+            <label for="set-downloadRetries">单个附件瞬时错误重试次数（0–5）</label>
+            <input id="set-downloadRetries" type="number" min="0" max="5" data-setting="downloadRetries" data-kind="number" />
+            <span class="desc">仅对网络错误 / 5xx 重试；404 等直接记失败。</span>
+          </div>
+          <div class="field">
+            <label for="set-maxVideoBytes">单个视频大小上限（MB，0 = 不限制）</label>
+            <input id="set-maxVideoBytes" type="number" min="0" step="0.5" data-setting="maxVideoBytes" data-kind="mb" />
+            <span class="desc">超过上限的视频不落盘（按 Content-Length 预检 + 写后检查）。</span>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top: 12px">
+          <button id="btn-reset-settings" class="danger">恢复默认设置</button>
+          <span id="settings-status">读取设置中…</span>
+        </div>
+      </section>
+
+      <section class="card" id="feishu">
+        <h2>3. 飞书多维表格同步</h2>
+        <div class="grid">
+          <div>
+            <label class="check"><input type="checkbox" data-setting="feishuEnabled" /><span>保存成功后同步一条记录到飞书多维表格<small>关闭时只保存本地；开启后自动按推文 ID 去重（已存在则更新）</small></span></label>
+            <div class="field">
+              <label for="set-feishuAppId">自建应用 App ID</label>
+              <input id="set-feishuAppId" type="text" data-setting="feishuAppId" placeholder="cli_xxxxxxxxxxxxxxxx" spellcheck="false" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="set-feishuAppSecret">自建应用 App Secret</label>
+              <input id="set-feishuAppSecret" type="password" data-setting="feishuAppSecret" placeholder="仅保存在本机 chrome.storage.local" spellcheck="false" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="set-feishuAppToken">多维表格 app_token</label>
+              <input id="set-feishuAppToken" type="text" data-setting="feishuAppToken" placeholder="bascnxxxxxxxxxxxx（多维表格 URL 里 /base/ 后那段）" spellcheck="false" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="set-feishuTableId">数据表 table_id</label>
+              <input id="set-feishuTableId" type="text" data-setting="feishuTableId" placeholder="tblxxxxxxxxxxxx（URL 里 ?table= 后那段）" spellcheck="false" autocomplete="off" />
+            </div>
+          </div>
+          <div>
+            <div class="field">
+              <label for="set-feishuDateMode">发布时间 / 保存时间写入格式</label>
+              <select id="set-feishuDateMode" data-setting="feishuDateMode">
+                <option value="text">ISO 文本（列类型选「文本」）</option>
+                <option value="timestamp">毫秒时间戳（列类型选「日期」）</option>
+              </select>
+              <span class="desc">保持默认「文本」时，多维表格里的发布时间 / 保存时间列请建为「文本」列。</span>
+            </div>
+            <div class="field">
+              <label for="set-feishuRetries">同步失败时立即重试次数（0–5）</label>
+              <input id="set-feishuRetries" type="number" min="0" max="5" data-setting="feishuRetries" data-kind="number" />
+              <span class="desc">只对网络 / 5xx / 限流立即重试；仍失败会进入待重试队列，每 5 分钟自动再试。</span>
+            </div>
+            <details class="adv">
+              <summary>高级：API 地址（默认 https://open.feishu.cn，仅代理 / 测试才需改）</summary>
+              <div class="field" style="margin-top: 8px">
+                <input id="set-feishuApiBase" type="text" data-setting="feishuApiBase" spellcheck="false" />
+              </div>
+            </details>
+            <p class="hint">
+              准备步骤：① 飞书开放平台创建「企业自建应用」，开通 <code>bitable:app</code> 权限并发布；② 把应用添加为该多维表格的协作者（可编辑）；
+              ③ 在多维表格里建好列（列名与下方字段映射一致，默认：标题 / 作者 / 账号 / 链接 / 发布时间 / 保存时间 / 点赞 / 转发 / 回复 / 收藏 / 浏览 / 类型 / 推文ID / 本地路径；其中互动数 5 列为「数字」列，其余为「文本」列；若时间列是「日期」列请把上面日期格式切到毫秒时间戳）。
+            </p>
+          </div>
+        </div>
+
+        <h3 style="margin-top: 6px">字段映射（多维表格里的列名，留空 = 不写该列）</h3>
+        <div class="fm-grid" id="feishu-fieldmap">
+          <div class="field"><label>标题 → 列名</label><input type="text" data-fieldmap="title" spellcheck="false" /></div>
+          <div class="field"><label>作者 → 列名</label><input type="text" data-fieldmap="author" spellcheck="false" /></div>
+          <div class="field"><label>账号 → 列名</label><input type="text" data-fieldmap="handle" spellcheck="false" /></div>
+          <div class="field"><label>链接 → 列名</label><input type="text" data-fieldmap="url" spellcheck="false" /></div>
+          <div class="field"><label>发布时间 → 列名</label><input type="text" data-fieldmap="publishedAt" spellcheck="false" /></div>
+          <div class="field"><label>保存时间 → 列名</label><input type="text" data-fieldmap="savedAt" spellcheck="false" /></div>
+          <div class="field"><label>点赞 → 列名</label><input type="text" data-fieldmap="likes" spellcheck="false" /></div>
+          <div class="field"><label>转发 → 列名</label><input type="text" data-fieldmap="retweets" spellcheck="false" /></div>
+          <div class="field"><label>回复 → 列名</label><input type="text" data-fieldmap="replies" spellcheck="false" /></div>
+          <div class="field"><label>收藏 → 列名</label><input type="text" data-fieldmap="bookmarks" spellcheck="false" /></div>
+          <div class="field"><label>浏览 → 列名</label><input type="text" data-fieldmap="views" spellcheck="false" /></div>
+          <div class="field"><label>类型 → 列名</label><input type="text" data-fieldmap="type" spellcheck="false" /></div>
+          <div class="field"><label>推文ID → 列名</label><input type="text" data-fieldmap="tweetId" spellcheck="false" /></div>
+          <div class="field"><label>本地路径 → 列名</label><input type="text" data-fieldmap="localPath" spellcheck="false" /></div>
+        </div>
+
+        <div class="row" style="margin-top: 12px">
+          <button id="btn-feishu-test" class="primary">测试连接与字段</button>
+          <button id="btn-feishu-flush">立即重试队列</button>
+          <button id="btn-feishu-refresh">刷新状态</button>
+        </div>
+        <div id="feishu-test-result" class="status-box" hidden></div>
+        <pre id="feishu-status">读取飞书同步状态…</pre>
+      </section>
+
+      <section class="card" id="diag-section">
+        <h2>4. 自检与诊断</h2>
+        <div class="row">
+          <label for="server-url">测试媒体服务</label>
+          <input id="server-url" type="text" value="http://127.0.0.1:8787" spellcheck="false" />
+          <button id="btn-selftest" class="primary">运行自检（OPFS 沙箱）</button>
+          <button id="btn-write-current">在当前保存目录试写</button>
+        </div>
+        <p class="hint">
+          先在终端 <code>x-saver/</code> 下运行 <code>node scripts/test-server.mjs</code>（看到 READY）。
+          「运行自检」在独立 OPFS 沙箱里跑 12 项检查（<code>window.__M0_RESULT__</code>）；
+          「在当前保存目录试写」对上面所选目录（<code>root</code>）做一次真实写盘并校验（<code>window.__M0_WRITE_RESULT__</code>），真实文件夹走这一项。
+        </p>
+        <pre id="result">尚未运行。</pre>
+
+        <h3>页面注入状态（X 页面内容脚本最近一次上报）</h3>
+        <pre id="diag">读取中…</pre>
+        <div class="row" style="margin-top: 10px">
+          <button id="btn-export">导出诊断样本（JSON）</button>
+          <span class="hint" id="export-hint" style="margin: 0">在任意 X 推文页打开本页点此按钮：会抓取该标签页最近拦截到的 GraphQL 原始响应与 DOM 结构。</span>
+        </div>
+        <p class="hint">
+          在 X 页面右下角点「保存为 Markdown」或推文操作栏点「存 MD」保存。若按钮没出现：先确认本页版本号已是最新（<code>chrome://extensions</code> 点该扩展的重新加载，再刷新 X 页面）；
+          仍不行就点工具栏图标，在弹窗底部「页面注入诊断」里点「复制诊断信息」反馈。
+        </p>
+      </section>
+
+      <section class="card" id="log-box">
+        <h2>日志</h2>
+        <pre id="log" class="log"></pre>
+      </section>
+
+      <p class="foot">X Saver · 所有设置与凭证都只保存在本机 chrome.storage.local（仅用于直接请求飞书开放平台接口）</p>
+    </main>
+    <script type="module" src="options.js"></script>
+  </body>
+</html>

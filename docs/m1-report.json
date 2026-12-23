@@ -1,0 +1,635 @@
+{
+  "verifiedAt": "2026-12-23T05:37:51.649Z",
+  "browser": {
+    "name": "Microsoft Edge",
+    "version": "Edg/159.0.4402.72",
+    "headless": true
+  },
+  "server": "http://127.0.0.1:8791",
+  "extensionId": "apmmabfapoggjlfdllgkafdoolbbfock",
+  "markdownPreviewA": "---\ntitle: \"火星日落真的很美 🌅 https://example.com/mars\"\nsource: \"https://x.com/NASA/status/2034567890123\"\nauthor: \"NASA\"\nhandle: \"@NASA\"\npublished: \"2026-12-22T08:00:00.000Z\"\nsaved: \"2026-12-23T05:37:53.033Z\"\nlikes: 1234\nretweets: 56\nreplies: 7\nbookmarks: 89\nviews: 10000\ntype: \"tweet\"\n---\n\n# 火星日落真的很美 🌅 https://example.com/mars\n\n火星日落真的很美 🌅 https://example.com/mars\n\n![火星日落](附件/01_3_AAA.png)\n![](附件/02_3_AAB.jpg)\n\n> **引用推文** @ESA（European Space Agency） · https://x.com/ESA/status/2034567890001\n>\n> 引用推文正文 #太空 https://example.org/esa\n>\n> ![引用图](附件/q01_3_QAA.png)\n",
+  "popupDiag": "扩展版本：v0.4.0\n页面检测：当前标签页不是 X：chrome-extension://apmmabfapoggjlfdllgkafdoolbbfock/popup/popup.html\n最近上报 13:37:52：注入 3 / 推文 3 / 容器识别 testid / 缓存 2 / 方式 {\"climb\":1,\"group\":2}\n拦截桥统计：graphql 响应 1，已解析 1，命中推文 2（最近 TweetDetail，2261 字节）\n最近 GraphQL 响应（op | 路径 | 状态 | 字节 | 命中 | 顶层字段）：\n  - TweetDetail | x.com/i/api/graphql/mockhash/TweetDetail | 200 | 2261B | 命中 2 | {data} | {\"data\":{\"tweetResult\":{\"result\":{\"__typename\":\"Tweet\",\"rest_id\":\"2034567890123\",\"core\":{\"user_results\":{\"result\":{\"__typename\":\"User\",\"lega\n最近一次保存：成功 · 2026-12-23_NASA_2034567890123/2026-12-23_NASA_2034567890123.md ｜ 飞书：未触发（飞书未开启或未配置）\n飞书状态：开关 未启用 ｜ 配置 不完整（缺 App ID、App Secret、多维表格 app_token、数据表 table_id） ｜ 已同步 0 条 ｜ 待重试 0 条 ｜ 尚无同步记录",
+  "markdownPreviewB": "---\ntitle: \"DOM 兜底文本 #测试\"\nsource: \"https://x.com/DOMUser/status/9999999999\"\nauthor: \"DOM 用户\"\nhandle: \"@DOMUser\"\npublished: \"2026-12-22T01:02:03.000Z\"\nsaved: \"2026-12-23T05:37:53.721Z\"\nlikes: 12000\nretweets: 0\nreplies: 5\nbookmarks: 1\nviews: 0\ntype: \"tweet\"\n---\n\n# DOM 兜底文本 #测试\n\nDOM 兜底文本 #测试\n第二行\n\n![兜底图](附件/01_dom1.jpg)\n",
+  "serverStats": {
+    "/media/photo1.png": 2,
+    "/media/photo2.jpg": 2,
+    "/stats": 1
+  },
+  "markdownPreviewNewX": "---\ntitle: \"想做 AI 一人公司的兄弟，今晚一定要试试！ 直接把这 8 张图丢给 AI。\"\nsource: \"https://x.com/AIFinderLab/status/2134990052291920087\"\nauthor: \"AI 折腾哥\"\nhandle: \"@AIFinderLab\"\npublished: \"2026-12-21T12:31:00.000Z\"\nsaved: \"2026-12-23T05:37:55.202Z\"\nlikes: 1237\nretweets: 255\nreplies: 61\nbookmarks: 1488\nviews: 81000\ntype: \"tweet\"\n---\n\n# 想做 AI 一人公司的兄弟，今晚一定要试试！ 直接把这 8 张图丢给 AI。\n\n想做 AI 一人公司的兄弟，今晚一定要试试！ 直接把这 8 张图丢给 AI。\n\n![图像](附件/01_dom1.png)\n![图像](附件/02_dom2.jpg)\n",
+  "fabInfo": {
+    "fabInfo": {
+      "hasHost": true,
+      "hidden": false,
+      "hasBtn": true,
+      "label": "保存为 Markdown",
+      "state": "idle",
+      "bg": "rgb(29, 155, 240)",
+      "color": "rgb(255, 255, 255)",
+      "h": 44
+    },
+    "fabAfter": {
+      "state": "done",
+      "label": "已保存",
+      "toast": "已保存到 2026-12-23_AIFinderLab_2134990052291920087/\n2026-12-23_AIFinderLab_2134990052291920087.md\n附件：新写入 2，跳过 0",
+      "toastShown": true
+    },
+    "newXInject": {
+      "hasBtn": true,
+      "state": "idle",
+      "label": "存 MD",
+      "inBar": false,
+      "wrapInArticle": true,
+      "marked": true
+    }
+  },
+  "markdownPreviewArticle": "---\ntitle: \"AI 一人公司：从 0 到 1 搭团队\"\nsource: \"https://x.com/AIFinderLab/article/1234567890123456789\"\nauthor: \"AI 折腾哥\"\nhandle: \"@AIFinderLab\"\npublished: \"2026-12-22T06:30:00.000Z\"\nsaved: \"2026-12-23T05:37:56.899Z\"\nlikes: 1237\nretweets: 255\nreplies: 61\nbookmarks: 1488\nviews: 82000\ntype: \"article\"\n---\n\n# AI 一人公司：从 0 到 1 搭团队\n\n这是文章开头，**重点是分工**。\n\n## 岗位怎么分\n\n参考链接：[这里](https://x.com/AIFinderLab/status/1) 或 [外部指南](https://example.com/guide)\n\n- 先定流程\n\n- 再上工具\n\n> 少即是多\n\n*斜体提醒* 以及 `npx ai-team`\n\n结尾段落。\n\n![流程总览](附件/01_dom1.png)\n![提示词示例](附件/02_dom2.jpg)\n",
+  "checks": [
+    {
+      "name": "选项页可加载，保存目录设为 OPFS 沙箱 m0-demo",
+      "pass": true,
+      "detail": {
+        "dir": "m0-demo"
+      }
+    },
+    {
+      "name": "每条推文操作栏注入「存 MD」按钮（2/2）",
+      "pass": true,
+      "detail": [
+        {
+          "sel": "#tweet-a",
+          "hasBtn": true,
+          "state": "idle",
+          "label": "存 MD"
+        },
+        {
+          "sel": "#tweet-b",
+          "hasBtn": true,
+          "state": "idle",
+          "label": "存 MD"
+        }
+      ]
+    },
+    {
+      "name": "内联「存 MD」按钮为蓝底白字实心胶囊（更醒目）",
+      "pass": true,
+      "detail": {
+        "bg": "rgb(29, 155, 240)",
+        "color": "rgb(255, 255, 255)",
+        "h": 32
+      }
+    },
+    {
+      "name": "右下角常驻悬浮保存按钮：Shadow DOM 渲染、蓝底白字、默认可见",
+      "pass": true,
+      "detail": {
+        "hasHost": true,
+        "hidden": false,
+        "hasBtn": true,
+        "label": "保存为 Markdown",
+        "state": "idle",
+        "bg": "rgb(29, 155, 240)",
+        "color": "rgb(255, 255, 255)",
+        "h": 44
+      }
+    },
+    {
+      "name": "改版操作栏（无 role=group）：向上爬找容器并注入按钮",
+      "pass": true,
+      "detail": {
+        "hasBtn": true,
+        "state": "idle",
+        "label": "存 MD",
+        "inPlainBar": true
+      }
+    },
+    {
+      "name": "内容脚本自诊断上报到 storage.local（articles/injected/methods/rootMethod/bridge 统计）",
+      "pass": true,
+      "detail": {
+        "articles": 3,
+        "at": 1798004272865,
+        "bridge": {
+          "gqlSeen": 1,
+          "lastAt": 1798004272502,
+          "lastBytes": 2261,
+          "lastError": null,
+          "lastMatched": 2,
+          "lastOp": "TweetDetail",
+          "matched": 2,
+          "nonOk": 0,
+          "parsed": 1,
+          "recent": [
+            {
+              "at": 1798004272502,
+              "bytes": 2261,
+              "dataKeys": "tweetResult",
+              "error": null,
+              "keys": "data",
+              "matched": 2,
+              "ok": true,
+              "op": "TweetDetail",
+              "path": "x.com/i/api/graphql/mockhash/TweetDetail",
+              "snippet": "{\"data\":{\"tweetResult\":{\"result\":{\"__typename\":\"Tweet\",\"rest_id\":\"2034567890123\",\"core\":{\"user_results\":{\"result\":{\"__typename\":\"User\",\"legacy\":{\"screen_name\":\"NASA\",\"name\":\"NASA\"},\"core\":{\"name\":\"NASA\",\"screen_name\":\"NASA\"}}}},\"views\":{\"count\":\"10000\",\"state\":\"EnabledWithCount\"},\"legacy\":{\"full_text\":\"火星日落真的很美 🌅 https://t.co/abc123\",\"created_at\":\"Tue Dec 22 08:00:00 +0000 2026\",\"favorite_count\":",
+              "status": 200
+            }
+          ]
+        },
+        "cache": 2,
+        "fab": true,
+        "injected": 3,
+        "lastError": null,
+        "loaded": true,
+        "methods": {
+          "climb": 1,
+          "group": 2
+        },
+        "noInfo": 0,
+        "readyState": "interactive",
+        "receivedAt": 1798004272867,
+        "rootMethod": "testid",
+        "tabId": 1160233690,
+        "tabUrl": "https://x.com/NASA/status/2034567890123",
+        "url": "https://x.com/NASA/status/2034567890123",
+        "version": "0.4.0"
+      }
+    },
+    {
+      "name": "拦截桥记录最近 GraphQL 响应元数据（op=TweetDetail / 命中>=2 / 顶层字段）",
+      "pass": true,
+      "detail": [
+        {
+          "at": 1798004272502,
+          "bytes": 2261,
+          "dataKeys": "tweetResult",
+          "error": null,
+          "keys": "data",
+          "matched": 2,
+          "ok": true,
+          "op": "TweetDetail",
+          "path": "x.com/i/api/graphql/mockhash/TweetDetail",
+          "snippet": "{\"data\":{\"tweetResult\":{\"result\":{\"__typename\":\"Tweet\",\"rest_id\":\"2034567890123\",\"core\":{\"user_results\":{\"result\":{\"__typename\":\"User\",\"legacy\":{\"screen_name\":\"NASA\",\"name\":\"NASA\"},\"core\":{\"name\":\"NASA\",\"screen_name\":\"NASA\"}}}},\"views\":{\"count\":\"10000\",\"state\":\"EnabledWithCount\"},\"legacy\":{\"full_text\":\"火星日落真的很美 🌅 https://t.co/abc123\",\"created_at\":\"Tue Dec 22 08:00:00 +0000 2026\",\"favorite_count\":",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "name": "CAPTURE_SAMPLES：返回最近 GraphQL 原始响应（含 TweetDetail 正文）与 DOM 提取预览",
+      "pass": true,
+      "detail": {
+        "ok": true,
+        "error": null,
+        "items": [
+          {
+            "op": "TweetDetail",
+            "path": "x.com/i/api/graphql/mockhash/TweetDetail",
+            "bytes": 2261,
+            "matched": 2
+          }
+        ],
+        "dom": {
+          "info": {
+            "handle": "NASA",
+            "id": "2034567890123",
+            "url": "https://x.com/NASA/status/2034567890123"
+          },
+          "extracted": {
+            "id": "2034567890123",
+            "url": "https://x.com/NASA/status/2034567890123",
+            "handle": "NASA",
+            "author": "NASA",
+            "text": "DOM占位文本不应出现",
+            "publishedAt": "2026-12-22T08:00:00.000Z",
+            "media": [],
+            "stats": {
+              "replies": 7,
+              "retweets": 56,
+              "likes": 1234,
+              "bookmarks": 89,
+              "views": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "GraphQL 路径：按钮状态为 done 且标题显示目标路径",
+      "pass": true,
+      "detail": {
+        "state": "done",
+        "label": "✓ 已存",
+        "title": "已保存到 2026-12-23_NASA_2034567890123/2026-12-23_NASA_2034567890123.md（新写入附件 3，跳过 0）"
+      }
+    },
+    {
+      "name": "GraphQL 路径：lastSave 成功、3 个附件新写入、来源 graphql",
+      "pass": true,
+      "detail": {
+        "ok": true,
+        "source": "graphql",
+        "folderName": "2026-12-23_NASA_2034567890123",
+        "attachments": [
+          {
+            "bytes": 338114,
+            "filename": "01_3_AAA.png",
+            "ms": 127
+          },
+          {
+            "bytes": 180022,
+            "filename": "02_3_AAB.jpg",
+            "ms": 125
+          },
+          {
+            "bytes": 338114,
+            "filename": "q01_3_QAA.png",
+            "ms": 7
+          }
+        ],
+        "skipped": [],
+        "errors": []
+      }
+    },
+    {
+      "name": "目录命名：YYYY-MM-DD_NASA_2034567890123（.md 同名）",
+      "pass": true,
+      "detail": {
+        "folderName": "2026-12-23_NASA_2034567890123",
+        "mdName": "2026-12-23_NASA_2034567890123.md"
+      }
+    },
+    {
+      "name": "落盘结构：帖子目录 / 同名 .md / 附件/ 三个媒体文件，字节数与源文件一致",
+      "pass": true,
+      "detail": {
+        "folderNameA": "2026-12-23_NASA_2034567890123",
+        "sizesA": {
+          "01_3_AAA.png": 338114,
+          "02_3_AAB.jpg": 180022,
+          "q01_3_QAA.png": 338114
+        },
+        "files": [
+          "2026-12-23_NASA_2034567890123/",
+          "2026-12-23_NASA_2034567890123/2026-12-23_NASA_2034567890123.md (667B)",
+          "2026-12-23_NASA_2034567890123/附件/",
+          "2026-12-23_NASA_2034567890123/附件/01_3_AAA.png (338114B)",
+          "2026-12-23_NASA_2034567890123/附件/02_3_AAB.jpg (180022B)",
+          "2026-12-23_NASA_2034567890123/附件/q01_3_QAA.png (338114B)"
+        ]
+      }
+    },
+    {
+      "name": "Markdown（GraphQL 路径）：frontmatter / 统计 / 展开后的正文 / 附件引用 / 引用推文块",
+      "pass": true,
+      "detail": {
+        "frontmatter": true,
+        "stats": true,
+        "bodyFromGraphql": true,
+        "mediaRefs": true,
+        "quoteBlock": true,
+        "titleHeading": true
+      }
+    },
+    {
+      "name": "弹窗页：显示目录/权限 granted / 最近保存成功 / Markdown 预览可展开",
+      "pass": true,
+      "detail": {
+        "dir": "m0-demo",
+        "perm": "granted",
+        "authHidden": true,
+        "pendingHidden": true,
+        "status": "成功 · 2026-12-23_NASA_2034567890123/2026-12-23_NASA_2034567890123.md",
+        "hasPreview": true,
+        "previewLen": 558
+      }
+    },
+    {
+      "name": "弹窗页：版本号 v0.4.0 + 诊断卡片显示最近上报（注入 3 / 推文 3 / 方式 group+climb）",
+      "pass": true,
+      "detail": {
+        "ver": "v0.4.0",
+        "diag": "扩展版本：v0.4.0\n页面检测：当前标签页不是 X：chrome-extension://apmmabfapoggjlfdllgkafdoolbbfock/popup/popup.html\n最近上报 13:37:52：注入 3 / 推文 3 / 容器识别 testid / 缓存 2 / 方式 {\"climb\":1,\"group\":2}\n拦截桥统计：graphql 响应 1，已解析 1，命中推文 2（最近 TweetDetail，2261 字节）\n最近 GraphQL 响应（op | 路径 | 状态 | 字节 | 命中 | 顶层字段）：\n  - TweetDetail | x.com/i/api/graphql/mockhash/TweetDetail | 200 | 2261B | 命中 2 | {data} | {\"data\":{\"tweetResult\":{\"result\":{\"__typename\":\"Tweet\",\"rest_id\":\"2034567890123\",\"core\":{\"user_results\":{\"result\":{\"__typename\":\"User\",\"lega\n最近一次保存：成功 · 2026-12-23_NASA_2034567890123/2026-12-23_NASA_2034567890123.md ｜ 飞书：未触发（飞书未开启或未配置）\n飞书状态：开关 未启用 ｜ 配置 不完整（缺 App ID、App Secret、多维表格 app_token、数据表 table_id） ｜ 已同步 0 条 ｜ 待重试 0 条 ｜ 尚无同步记录"
+      }
+    },
+    {
+      "name": "重复保存：3 个附件全部跳过、0 个新写入、md 仍写入成功",
+      "pass": true,
+      "detail": {
+        "attachments": 0,
+        "skipped": [
+          "01_3_AAA.png",
+          "02_3_AAB.jpg",
+          "q01_3_QAA.png"
+        ]
+      }
+    },
+    {
+      "name": "DOM 兜底路径：按钮 done、来源 dom、1 个附件、目录名带 DOMUser_9999999999",
+      "pass": true,
+      "detail": {
+        "stateB": {
+          "state": "done",
+          "label": "✓ 已存",
+          "title": "已保存到 2026-12-23_DOMUser_9999999999/2026-12-23_DOMUser_9999999999.md（新写入附件 1，跳过 0）"
+        },
+        "ok": true,
+        "source": "dom",
+        "folderName": "2026-12-23_DOMUser_9999999999",
+        "attachments": [
+          {
+            "bytes": 180022,
+            "filename": "01_dom1.jpg",
+            "ms": 9
+          }
+        ]
+      }
+    },
+    {
+      "name": "DOM 兜底 Markdown：正文/标题来自 DOM、附件名为 01_dom1.jpg 且字节数 180022",
+      "pass": true,
+      "detail": {
+        "mdSnippet": "---\ntitle: \"DOM 兜底文本 #测试\"\nsource: \"https://x.com/DOMUser/status/9999999999\"\nauthor: \"DOM 用户\"\nhandle: \"@DOMUser\"\npublished: \"2026-12-22T01:02:03.000Z\"\nsaved: \"2026-12-23T05:37:53.721Z\"\nlikes: 12000\nretweets: 0\nreplies: 5\nbookmarks: 1\nviews: 0\ntype: \"tweet\"\n---\n\n# DOM 兜底文本 #测试\n\nDOM 兜底文本 #测试\n第二行\n\n![兜底图](附件/01_dom1.jpg)\n",
+        "attachB": {
+          "path": "2026-12-23_DOMUser_9999999999/附件/01_dom1.jpg",
+          "kind": "file",
+          "size": 180022
+        }
+      }
+    },
+    {
+      "name": "媒体服务命中统计与预期一致（photo1.png×2, photo2.jpg×2；重复保存未重复请求）",
+      "pass": true,
+      "detail": {
+        "/media/photo1.png": 2,
+        "/media/photo2.jpg": 2,
+        "/stats": 1
+      }
+    },
+    {
+      "name": "改版兜底：无 data-testid / role=group / article 容器时，从时间戳链接向上爬并注入到操作栏",
+      "pass": true,
+      "detail": {
+        "label": "存 MD",
+        "inActions": true,
+        "inCard": true,
+        "cardMarked": true
+      }
+    },
+    {
+      "name": "改版兜底诊断：rootMethod=anchor、articles=1、injected=1、methods.climb=1",
+      "pass": true,
+      "detail": {
+        "articles": 1,
+        "at": 1798004274128,
+        "bridge": null,
+        "cache": 0,
+        "fab": true,
+        "injected": 1,
+        "lastError": null,
+        "loaded": true,
+        "methods": {
+          "climb": 1
+        },
+        "noInfo": 0,
+        "readyState": "interactive",
+        "receivedAt": 1798004274128,
+        "rootMethod": "anchor",
+        "tabId": 1160233699,
+        "tabUrl": "https://x.com/Redesign/status/7777777777",
+        "url": "https://x.com/Redesign/status/7777777777",
+        "version": "0.4.0"
+      }
+    },
+    {
+      "name": "新版 DOM 提取（无 data-testid/无 article/无 time）：正文/作者/互动数/链接正确识别",
+      "pass": true,
+      "detail": {
+        "id": "7777777777",
+        "url": "https://x.com/Redesign/status/7777777777",
+        "handle": "Redesign",
+        "author": "改版用户",
+        "text": "改版 DOM：没有 data-testid=tweet，也没有 role=group\n2026-12-19",
+        "publishedAt": "2026-12-19T08:00:00.000Z",
+        "media": [],
+        "stats": {
+          "replies": 5,
+          "retweets": 8,
+          "likes": 90,
+          "bookmarks": 12,
+          "views": 0
+        }
+      }
+    },
+    {
+      "name": "新版 X：操作栏挤不下时自动改挂推文末尾单独一行（仍清晰可见可点）",
+      "pass": true,
+      "detail": {
+        "newXInject": {
+          "hasBtn": true,
+          "state": "idle",
+          "label": "存 MD",
+          "inBar": false,
+          "wrapInArticle": true,
+          "marked": true
+        },
+        "diagNewX": {
+          "rootMethod": "article",
+          "articles": 1,
+          "injected": 1,
+          "methods": {
+            "float": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "新版 X DOM 提取：中文作者名「AI 折腾哥」/ 中文日期解析 / 中文 aria-label 互动数 / 2 张图",
+      "pass": true,
+      "detail": {
+        "nx": {
+          "id": "2134990052291920087",
+          "url": "https://x.com/AIFinderLab/status/2134990052291920087",
+          "handle": "AIFinderLab",
+          "author": "AI 折腾哥",
+          "text": "想做 AI 一人公司的兄弟，今晚一定要试试！ 直接把这 8 张图丢给 AI。",
+          "publishedAt": "2026-12-21T12:31:00.000Z",
+          "media": [
+            {
+              "kind": "photo",
+              "url": "http://127.0.0.1:8791/media/photo1.png",
+              "alt": "图像"
+            },
+            {
+              "kind": "photo",
+              "url": "http://127.0.0.1:8791/media/photo2.jpg",
+              "alt": "图像"
+            }
+          ],
+          "stats": {
+            "replies": 61,
+            "retweets": 255,
+            "likes": 1237,
+            "bookmarks": 1488,
+            "views": 81000
+          }
+        },
+        "zhIso": "2026-12-21T12:31:00.000Z",
+        "captureErr": null
+      }
+    },
+    {
+      "name": "点右下角悬浮按钮即可保存：DOM 兜底路径成功、2 个图片附件落盘、来源 dom",
+      "pass": true,
+      "detail": {
+        "ok": true,
+        "source": "dom",
+        "errorCode": null,
+        "error": null,
+        "folderName": "2026-12-23_AIFinderLab_2134990052291920087",
+        "attachments": [
+          {
+            "bytes": 338114,
+            "filename": "01_dom1.png",
+            "ms": 7
+          },
+          {
+            "bytes": 180022,
+            "filename": "02_dom2.jpg",
+            "ms": 6
+          }
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "新版 X 落盘 Markdown：中文作者/发布时间/互动数/正文/附件引用齐全，图片字节数与源文件一致",
+      "pass": true,
+      "detail": {
+        "mdNewX": "---\ntitle: \"想做 AI 一人公司的兄弟，今晚一定要试试！ 直接把这 8 张图丢给 AI。\"\nsource: \"https://x.com/AIFinderLab/status/2134990052291920087\"\nauthor: \"AI 折腾哥\"\nhandle: \"@AIFinderLab\"\npublished: \"2026-12-21T12:31:00.000Z\"\nsaved: \"2026-12-23T05:37:55.202Z\"\nlikes: 1237\nretweets: 255\nreplies: 61\nbookmarks: 1488\nviews: 81000\ntype: \"tweet\"\n---\n\n# 想做 AI 一人公司的兄弟，今晚一定要试试！ 直接把这 8 张图丢给 AI。\n\n想做 AI 一人公司的兄弟，今晚一定要试试！ 直接把这 8 张图丢给 AI。\n\n![图像](附件/01_dom1.png)\n![图像](附件/02_dom2.jpg)\n",
+        "sizesNewX": {
+          "01_dom1.png": 338114,
+          "02_dom2.jpg": 180022
+        }
+      }
+    },
+    {
+      "name": "保存后悬浮按钮切到「✓ 已保存」并在气泡里给出落盘路径",
+      "pass": true,
+      "detail": {
+        "state": "done",
+        "label": "已保存",
+        "toast": "已保存到 2026-12-23_AIFinderLab_2134990052291920087/\n2026-12-23_AIFinderLab_2134990052291920087.md\n附件：新写入 2，跳过 0",
+        "toastShown": true
+      }
+    },
+    {
+      "name": "X Article 页：阅读区顶部注入「存 MD」、悬浮按钮显示、诊断 rootMethod=article-page / methods.article",
+      "pass": true,
+      "detail": {
+        "articleInject": {
+          "hasBtn": true,
+          "label": "存 MD",
+          "inReadView": true,
+          "rootMarked": true,
+          "fabVisible": true,
+          "fabLabel": "保存为 Markdown"
+        },
+        "diagArticle": {
+          "rootMethod": "article-page",
+          "articles": 1,
+          "injected": 1,
+          "methods": {
+            "article": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "X Article DOM 提取：标题/作者/日期/互动数/正文 Markdown（小标题、粗体、斜体、行内代码、列表、引用、链接）/2 张图片",
+      "pass": true,
+      "detail": {
+        "artEx": {
+          "id": "1234567890123456789",
+          "url": "https://x.com/AIFinderLab/article/1234567890123456789",
+          "handle": "AIFinderLab",
+          "author": "AI 折腾哥",
+          "articleTitle": "AI 一人公司：从 0 到 1 搭团队",
+          "type": "article",
+          "text": "这是文章开头，**重点是分工**。\n\n## 岗位怎么分\n\n参考链接：[这里](https://x.com/AIFinderLab/status/1) 或 [外部指南](https://example.com/guide)\n\n- 先定流程\n\n- 再上工具\n\n> 少即是多\n\n*斜体提醒* 以及 `npx ai-team`\n\n结尾段落。",
+          "publishedAt": "2026-12-22T06:30:00.000Z",
+          "media": [
+            {
+              "kind": "photo",
+              "url": "http://127.0.0.1:8791/media/photo1.png",
+              "alt": "流程总览"
+            },
+            {
+              "kind": "photo",
+              "url": "http://127.0.0.1:8791/media/photo2.jpg",
+              "alt": "提示词示例"
+            }
+          ],
+          "stats": {
+            "replies": 61,
+            "retweets": 255,
+            "likes": 1237,
+            "bookmarks": 1488,
+            "views": 82000
+          }
+        },
+        "err": null
+      }
+    },
+    {
+      "name": "X Article 保存成功：source=dom / type=article / 标题进 lastSave.title / 目录与 md 同名 / 2 个附件",
+      "pass": true,
+      "detail": {
+        "ok": true,
+        "source": "dom",
+        "title": "AI 一人公司：从 0 到 1 搭团队",
+        "folderName": "2026-12-23_AIFinderLab_1234567890123456789",
+        "mdName": "2026-12-23_AIFinderLab_1234567890123456789.md",
+        "attachments": [
+          {
+            "bytes": 338114,
+            "filename": "01_dom1.png",
+            "ms": 17
+          },
+          {
+            "bytes": 180022,
+            "filename": "02_dom2.jpg",
+            "ms": 17
+          }
+        ],
+        "postMeta": {
+          "author": "AI 折腾哥",
+          "handle": "AIFinderLab",
+          "id": "1234567890123456789",
+          "publishedAt": "2026-12-22T06:30:00.000Z",
+          "stats": {
+            "bookmarks": 1488,
+            "likes": 1237,
+            "replies": 61,
+            "retweets": 255,
+            "views": 82000
+          },
+          "type": "article",
+          "url": "https://x.com/AIFinderLab/article/1234567890123456789"
+        },
+        "errors": []
+      }
+    },
+    {
+      "name": "X Article 落盘 Markdown：type=article / 标题 H1 / 正文层级与内联样式保留 / 附件引用与字节数一致",
+      "pass": true,
+      "detail": {
+        "mdArt": "---\ntitle: \"AI 一人公司：从 0 到 1 搭团队\"\nsource: \"https://x.com/AIFinderLab/article/1234567890123456789\"\nauthor: \"AI 折腾哥\"\nhandle: \"@AIFinderLab\"\npublished: \"2026-12-22T06:30:00.000Z\"\nsaved: \"2026-12-23T05:37:56.899Z\"\nlikes: 1237\nretweets: 255\nreplies: 61\nbookmarks: 1488\nviews: 82000\ntype: \"article\"\n---\n\n# AI 一人公司：从 0 到 1 搭团队\n\n这是文章开头，**重点是分工**。\n\n## 岗位怎么分\n\n参考链接：[这里](https://x.com/AIFinderLab/status/1) 或 [外部指南](https://example.com/guide)\n\n- 先定流程\n\n- 再上工具\n\n> 少即是多\n\n*斜体提醒* 以及 `npx ai-team`\n\n结尾段落。\n\n![流程总览](附件/01_dom1.png)\n![提示词示例](附件/02_dom2.jpg)\n",
+        "sizesArt": {
+          "01_dom1.png": 338114,
+          "02_dom2.jpg": 180022
+        }
+      }
+    }
+  ],
+  "passed": 31,
+  "total": 31,
+  "allPassed": true
+}

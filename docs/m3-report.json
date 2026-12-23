@@ -1,0 +1,485 @@
+{
+  "verifiedAt": "2026-12-23T05:38:03.287Z",
+  "browser": {
+    "name": "Microsoft Edge",
+    "version": "Edg/159.0.4402.72",
+    "headless": true
+  },
+  "server": "http://127.0.0.1:8794",
+  "version": "0.4.0",
+  "extensionId": "apmmabfapoggjlfdllgkafdoolbbfock",
+  "recordA": {
+    "record_id": "rec_1",
+    "fields": {
+      "标题": "想做 AI 一人公司的兄弟，今晚一定要试试！",
+      "作者": "AI 折腾哥",
+      "账号": "@AIFinderLab",
+      "链接": "https://x.com/AIFinderLab/status/2134990052291920087",
+      "发布时间": "2026-12-21T12:31:00.000Z",
+      "保存时间": "2026-12-23T05:38:05.882Z",
+      "点赞": 1237,
+      "转发": 255,
+      "回复": 61,
+      "收藏": 1488,
+      "浏览": 81000,
+      "类型": "tweet",
+      "推文ID": "2134990052291920087",
+      "本地路径": "2026-12-23_AIFinderLab_2134990052291920087/2026-12-23_AIFinderLab_2134990052291920087.md"
+    }
+  },
+  "queueStatusText": "开关：已启用 ｜ 配置：完整 ｜ API：http://127.0.0.1:8794/feishu\n已同步推文：1 条 ｜ 待重试队列：1 条 ｜ 访问凭证缓存：有 ｜ 定时重试：已开启（每 5 分钟）\n最近同步失败 2026/12/23 13:38:08：查询已有记录失败：injected gateway error（已进入重试队列）\n待重试任务（最近 5 条）：\n  · 第二条测试推文：飞书队列重试（已试 0 次）：查询已有记录失败：injected gateway error",
+  "feishuStatusText": "飞书重试队列已清空：成功同步 1 条\n\n开关：已启用 ｜ 配置：完整 ｜ API：http://127.0.0.1:8794/feishu\n已同步推文：2 条 ｜ 待重试队列：0 条 ｜ 访问凭证缓存：有 ｜ 定时重试：未开启\n最近队列重试 2026/12/23 13:38:09：全部成功（1 条）",
+  "checks": [
+    {
+      "name": "选项页可加载并显示版本 v0.4.0",
+      "pass": true,
+      "detail": {
+        "ver": "v0.4.0"
+      }
+    },
+    {
+      "name": "设置表单按默认设置初始化（模板 / 开关 / 清晰度 / 下载 / 飞书字段映射），5 个分区都存在",
+      "pass": true,
+      "detail": {
+        "folderTemplate": "{date}_{handle}_{id}",
+        "mdNameTemplate": "{date}_{handle}_{id}",
+        "attachDirName": "附件",
+        "attachNameTemplate": "{seq}_{key}.{ext}",
+        "saveImages": true,
+        "saveVideos": true,
+        "linkStyle": "markdown",
+        "maxVideoHeight": "1080",
+        "concurrency": "2",
+        "retries": "1",
+        "feishuEnabled": false,
+        "fieldMapTitle": "标题",
+        "fieldMapTweetId": "推文ID",
+        "sections": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "name": "模板实时预览：默认设置下展示示例目录/Markdown/附件名与正文引用",
+      "pass": true,
+      "detail": "示例目录：2026-12-23_AIFinderLab_2134990052291920087/\n示例 Markdown：2026-12-23_AIFinderLab_2134990052291920087/2026-12-23_AIFinderLab_2134990052291920087.md\n示例附件：附件/01_photo1.jpg、附件/02_photo2.jpg、附件/03_clip.mp4\n标题：想做 AI 一人公司的兄弟，今晚一定要试试！ ｜ 链接样式：标准 Markdown ![alt](…) ｜ 下载并发 2、重试 1\n正文引用示例：![图像](附件/01_photo1.jpg)"
+    },
+    {
+      "name": "修改表单后自动保存到 storage，且预览即时反映（文件夹模板 / 附件目录 / Obsidian 链接 / 关闭图片下载只留视频附件 / 标题截断）",
+      "pass": true,
+      "detail": {
+        "preview1": "示例目录：2026-12-23_2134990052291920087/\n示例 Markdown：2026-12-23_2134990052291920087/2026-12-23_AIFinderLab_2134990052291920087.md\n示例附件：assets/01_clip.mp4\n标题：想做 AI 一人公司的兄弟，今晚一定要… ｜ 链接样式：Obsidian ![[…]] ｜ 下载并发 2、重试 1\n正文引用示例：![[assets/01_clip.mp4]]",
+        "storage": {
+          "attachDirName": "assets",
+          "attachNameTemplate": "{seq}_{key}.{ext}",
+          "downloadConcurrency": 2,
+          "downloadRetries": 1,
+          "feishuApiBase": "https://open.feishu.cn",
+          "feishuAppId": "",
+          "feishuAppSecret": "",
+          "feishuAppToken": "",
+          "feishuDateMode": "text",
+          "feishuEnabled": false,
+          "feishuFieldMap": {
+            "author": "作者",
+            "bookmarks": "收藏",
+            "handle": "账号",
+            "likes": "点赞",
+            "localPath": "本地路径",
+            "publishedAt": "发布时间",
+            "replies": "回复",
+            "retweets": "转发",
+            "savedAt": "保存时间",
+            "title": "标题",
+            "tweetId": "推文ID",
+            "type": "类型",
+            "url": "链接",
+            "views": "浏览"
+          },
+          "feishuRetries": 3,
+          "feishuTableId": "",
+          "folderTemplate": "{date}_{id}",
+          "includeFrontmatter": true,
+          "includeStats": true,
+          "linkStyle": "obsidian",
+          "maxTitleLength": 20,
+          "maxVideoBytes": 0,
+          "maxVideoHeight": 1080,
+          "mdNameTemplate": "{date}_{handle}_{id}",
+          "saveImages": false,
+          "saveQuoteMedia": true,
+          "saveQuotes": true,
+          "saveVideos": true,
+          "skipExisting": true,
+          "theme": "system"
+        }
+      }
+    },
+    {
+      "name": "「恢复默认设置」：表单与预览恢复默认，互动数/附件/链接样式全部还原",
+      "pass": true,
+      "detail": {
+        "folderTemplate": "{date}_{handle}_{id}",
+        "attachDirName": "附件",
+        "linkStyle": "markdown",
+        "saveImages": true,
+        "preview": "示例目录：2026-12-23_AIFinderLab_2134990052291920087/\n示例 Markdown：2026-12-23_AIFinderLab_2134990052291920087/2026-12-23_AIFinderLab_2134990052291920087.md\n示例附件：附件/01_photo1.jpg、附件/02_photo2.jpg、附件/03_clip.mp4\n标题：想做 AI 一人公司的兄弟，今晚一定要试试！ ｜ 链接样式：标准 Markdown ![alt](…) ｜ 下载并发 2、重试 1\n正文引用示例：![图像](附件/01_photo1.jpg)",
+        "status": "已恢复默认设置 ✓ 13:38:04"
+      }
+    },
+    {
+      "name": "飞书配置经设置页自动保存到 storage（含测试用 API 地址与重试次数）",
+      "pass": true,
+      "detail": {
+        "attachDirName": "附件",
+        "attachNameTemplate": "{seq}_{key}.{ext}",
+        "downloadConcurrency": 2,
+        "downloadRetries": 1,
+        "feishuApiBase": "http://127.0.0.1:8794/feishu",
+        "feishuAppId": "cli_test_app",
+        "feishuAppSecret": "test_secret",
+        "feishuAppToken": "bascn_test_app",
+        "feishuDateMode": "text",
+        "feishuEnabled": true,
+        "feishuFieldMap": {
+          "author": "作者",
+          "bookmarks": "收藏",
+          "handle": "账号",
+          "likes": "点赞",
+          "localPath": "本地路径",
+          "publishedAt": "发布时间",
+          "replies": "回复",
+          "retweets": "转发",
+          "savedAt": "保存时间",
+          "title": "标题",
+          "tweetId": "推文ID",
+          "type": "类型",
+          "url": "链接",
+          "views": "浏览"
+        },
+        "feishuRetries": 2,
+        "feishuTableId": "tbl_test_table",
+        "folderTemplate": "{date}_{handle}_{id}",
+        "includeFrontmatter": true,
+        "includeStats": true,
+        "linkStyle": "markdown",
+        "maxTitleLength": 100,
+        "maxVideoBytes": 0,
+        "maxVideoHeight": 1080,
+        "mdNameTemplate": "{date}_{handle}_{id}",
+        "saveImages": true,
+        "saveQuoteMedia": true,
+        "saveQuotes": true,
+        "saveVideos": true,
+        "skipExisting": true,
+        "theme": "system"
+      }
+    },
+    {
+      "name": "「测试连接与字段」成功：token → 读字段 → 14 个映射列全部存在，并缓存访问凭证",
+      "pass": true,
+      "detail": {
+        "testOkText": "✓ 连接成功：凭证有效，数据表可读，14 个映射字段全部存在。\n数据表共 14 列：标题、作者、账号、链接、发布时间、保存时间、点赞、转发、回复、收藏、浏览、类型、推文ID、本地路径\n\n提示：这里只验证了「可读」；写入还要求应用是此表格的「可编辑」协作者。若保存时提示 91403/Forbidden，请到表格右上角「…」→「更多」→「添加文档应用」把应用加为可编辑（开启高级权限时需可管理）。",
+        "tokenRequests": 1,
+        "log": [
+          {
+            "at": "2026-12-23T05:38:05.214Z",
+            "method": "POST",
+            "path": "/open-apis/auth/v3/tenant_access_token/internal",
+            "status": 200,
+            "code": 0,
+            "tokenIssued": true
+          },
+          {
+            "at": "2026-12-23T05:38:05.219Z",
+            "method": "GET",
+            "path": "/open-apis/bitable/v1/apps/bascn_test_app/tables/tbl_test_table/fields",
+            "status": 200,
+            "code": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "访问凭证写入本地缓存（下次保存直接复用）",
+      "pass": true,
+      "detail": true
+    },
+    {
+      "name": "「测试连接与字段」缺列时明确列出缺少的列（链接 / 点赞 / 推文ID 存在等），并给建议",
+      "pass": true,
+      "detail": "✗ 测试失败（阶段：fieldmap）\n错误：数据表缺少列：账号、链接、发布时间、保存时间、点赞、转发、回复、收藏、浏览、类型、本地路径\n数据表缺少列：账号、链接、发布时间、保存时间、点赞、转发、回复、收藏、浏览、类型、本地路径\n建议：请在多维表格里新建这些列（或把字段映射改成表里已有的列名）后重试\n数据表现有列：标题、作者、推文ID"
+    },
+    {
+      "name": "换回完整数据表后重新测试连接成功",
+      "pass": true,
+      "detail": "✓ 连接成功：凭证有效，数据表可读，14 个映射字段全部存在。\n数据表共 14 列：标题、作者、账号、链接、发布时间、保存时间、点赞、转发、回复、收藏、浏览、类型、推文ID、本地路径\n\n提示：这里只验证了「可读」；写入还要求应用是此表格的「可编辑」协作者。若保存时提示 91403/Forbidden，请到表格右上角「…」→「更多」→「添加文档应用」把应用加为可编辑（开启高级权限时需可管理）。"
+    },
+    {
+      "name": "保存成功后自动写入飞书：新增 1 条记录，14 列字段齐全且类型正确",
+      "pass": true,
+      "detail": {
+        "feishu": {
+          "action": "created",
+          "ok": true,
+          "recordId": "rec_1"
+        },
+        "rec": {
+          "标题": "想做 AI 一人公司的兄弟，今晚一定要试试！",
+          "作者": "AI 折腾哥",
+          "账号": "@AIFinderLab",
+          "链接": "https://x.com/AIFinderLab/status/2134990052291920087",
+          "发布时间": "2026-12-21T12:31:00.000Z",
+          "保存时间": "2026-12-23T05:38:05.882Z",
+          "点赞": 1237,
+          "转发": 255,
+          "回复": 61,
+          "收藏": 1488,
+          "浏览": 81000,
+          "类型": "tweet",
+          "推文ID": "2134990052291920087",
+          "本地路径": "2026-12-23_AIFinderLab_2134990052291920087/2026-12-23_AIFinderLab_2134990052291920087.md"
+        },
+        "records": 1
+      }
+    },
+    {
+      "name": "同步复用了「测试连接」缓存的访问凭证，没有重新申请 token；调用顺序为查重 → 新增",
+      "pass": true,
+      "detail": {
+        "before": 1,
+        "after": 1,
+        "logTail": [
+          {
+            "at": "2026-12-23T05:38:05.543Z",
+            "method": "POST",
+            "path": "/open-apis/auth/v3/tenant_access_token/internal",
+            "status": 200,
+            "code": 0,
+            "tokenIssued": true
+          },
+          {
+            "at": "2026-12-23T05:38:05.545Z",
+            "method": "GET",
+            "path": "/open-apis/bitable/v1/apps/bascn_test_app/tables/tbl_test_table/fields",
+            "status": 200,
+            "code": 0
+          },
+          {
+            "at": "2026-12-23T05:38:05.963Z",
+            "method": "POST",
+            "path": "/open-apis/bitable/v1/apps/bascn_test_app/tables/tbl_test_table/records/search",
+            "status": 200,
+            "code": 0,
+            "filter": [
+              {
+                "field_name": "推文ID",
+                "operator": "is",
+                "value": [
+                  "2134990052291920087"
+                ]
+              }
+            ],
+            "hits": 0
+          },
+          {
+            "at": "2026-12-23T05:38:05.966Z",
+            "method": "POST",
+            "path": "/open-apis/bitable/v1/apps/bascn_test_app/tables/tbl_test_table/records",
+            "status": 200,
+            "code": 0,
+            "recordId": "rec_1"
+          }
+        ]
+      }
+    },
+    {
+      "name": "页面气泡在保存路径后追加「飞书多维表格：已写入记录」，悬浮按钮变为已保存",
+      "pass": true,
+      "detail": {
+        "text": "已保存到 2026-12-23_AIFinderLab_2134990052291920087/\n2026-12-23_AIFinderLab_2134990052291920087.md\n附件：新写入 2，跳过 0\n飞书多维表格：已写入记录",
+        "shown": true,
+        "state": "done"
+      }
+    },
+    {
+      "name": "设置页飞书状态自动刷新：显示已同步 1 条、最近同步为新增记录及 record_id",
+      "pass": true,
+      "detail": "开关：已启用 ｜ 配置：完整 ｜ API：http://127.0.0.1:8794/feishu\n已同步推文：1 条 ｜ 待重试队列：0 条 ｜ 访问凭证缓存：有 ｜ 定时重试：未开启\n最近同步 2026/12/23 13:38:05：新增记录（record_id=rec_1） · 想做 AI 一人公司的兄弟，今晚一定要试试！"
+    },
+    {
+      "name": "同一条推文再次保存：按推文 ID 去重 → 更新原记录（action=updated，record_id 不变），表里仍只有 1 行",
+      "pass": true,
+      "detail": {
+        "feishu": {
+          "action": "updated",
+          "ok": true,
+          "recordId": "rec_1"
+        },
+        "records": [
+          {
+            "record_id": "rec_1",
+            "fields": {
+              "标题": "想做 AI 一人公司的兄弟，今晚一定要试试！",
+              "作者": "AI 折腾哥",
+              "账号": "@AIFinderLab",
+              "链接": "https://x.com/AIFinderLab/status/2134990052291920087",
+              "发布时间": "2026-12-21T12:31:00.000Z",
+              "保存时间": "2026-12-23T05:38:07.201Z",
+              "点赞": 1237,
+              "转发": 255,
+              "回复": 61,
+              "收藏": 1488,
+              "浏览": 81000,
+              "类型": "tweet",
+              "推文ID": "2134990052291920087",
+              "本地路径": "2026-12-23_AIFinderLab_2134990052291920087/2026-12-23_AIFinderLab_2134990052291920087.md"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "飞书接口 502：按 feishuRetries 重试 3 次仍失败 → 进入待重试队列（标记 queued），本地仍保存成功、飞书记录未写入",
+      "pass": true,
+      "detail": {
+        "feishu": {
+          "code": null,
+          "error": "查询已有记录失败：injected gateway error",
+          "errorCode": "FEISHU_QUEUED",
+          "ok": false,
+          "queued": true,
+          "stage": "search"
+        },
+        "queue": [
+          {
+            "at": "2026-12-23T05:38:08.783Z",
+            "attempts": 0,
+            "fields": {
+              "作者": "测试用户B",
+              "保存时间": "2026-12-23T05:38:07.553Z",
+              "发布时间": "2026-12-22T01:15:00.000Z",
+              "回复": 3,
+              "推文ID": "3000000000000000002",
+              "收藏": 6,
+              "本地路径": "2026-12-23_TestUserB_3000000000000000002/2026-12-23_TestUserB_3000000000000000002.md",
+              "标题": "第二条测试推文：飞书队列重试",
+              "浏览": 1200,
+              "点赞": 5,
+              "类型": "tweet",
+              "账号": "@TestUserB",
+              "转发": 4,
+              "链接": "https://x.com/TestUserB/status/3000000000000000002"
+            },
+            "lastCode": null,
+            "lastError": "查询已有记录失败：injected gateway error",
+            "lastStage": "search",
+            "title": "第二条测试推文：飞书队列重试",
+            "tweetId": "3000000000000000002",
+            "url": "https://x.com/TestUserB/status/3000000000000000002"
+          }
+        ],
+        "records": 1
+      }
+    },
+    {
+      "name": "入队后创建 5 分钟定时重试 alarm",
+      "pass": true,
+      "detail": {
+        "exists": true,
+        "periodInMinutes": 5
+      }
+    },
+    {
+      "name": "页面气泡提示「飞书多维表格：同步失败，已加入重试队列（…）」，使用警告样式",
+      "pass": true,
+      "detail": {
+        "text": "已保存到 2026-12-23_TestUserB_3000000000000000002/\n2026-12-23_TestUserB_3000000000000000002.md\n附件：新写入 1，跳过 0\n飞书多维表格：同步失败，已加入重试队列（查询已有记录失败：injected gateway error）",
+        "kind": "toast show warn"
+      }
+    },
+    {
+      "name": "设置页状态展示待重试队列 1 条及任务标题、失败原因",
+      "pass": true,
+      "detail": "开关：已启用 ｜ 配置：完整 ｜ API：http://127.0.0.1:8794/feishu\n已同步推文：1 条 ｜ 待重试队列：1 条 ｜ 访问凭证缓存：有 ｜ 定时重试：已开启（每 5 分钟）\n最近同步失败 2026/12/23 13:38:08：查询已有记录失败：injected gateway error（已进入重试队列）\n待重试任务（最近 5 条）：\n  · 第二条测试推文：飞书队列重试（已试 0 次）：查询已有记录失败：injected gateway error"
+    },
+    {
+      "name": "手动重试队列：队列清空、飞书写入第二条记录（字段与首条映射一致），lastFeishu 记录 flush 成功 1 条",
+      "pass": true,
+      "detail": {
+        "flush": {
+          "at": "2026-12-23T05:38:09.148Z",
+          "error": null,
+          "failed": 0,
+          "kind": "flush",
+          "ok": true,
+          "queueLength": 0,
+          "synced": 1
+        },
+        "recB": {
+          "作者": "测试用户B",
+          "保存时间": "2026-12-23T05:38:07.553Z",
+          "发布时间": "2026-12-22T01:15:00.000Z",
+          "回复": 3,
+          "推文ID": "3000000000000000002",
+          "收藏": 6,
+          "本地路径": "2026-12-23_TestUserB_3000000000000000002/2026-12-23_TestUserB_3000000000000000002.md",
+          "标题": "第二条测试推文：飞书队列重试",
+          "浏览": 1200,
+          "点赞": 5,
+          "类型": "tweet",
+          "账号": "@TestUserB",
+          "转发": 4,
+          "链接": "https://x.com/TestUserB/status/3000000000000000002"
+        },
+        "records": 2
+      }
+    },
+    {
+      "name": "队列清空后自动清除定时重试 alarm",
+      "pass": true,
+      "detail": true
+    },
+    {
+      "name": "设置页状态刷新为已同步 2 条 / 待重试队列 0 条，并显示最近队列重试结果",
+      "pass": true,
+      "detail": "飞书重试队列已清空：成功同步 1 条\n\n开关：已启用 ｜ 配置：完整 ｜ API：http://127.0.0.1:8794/feishu\n已同步推文：2 条 ｜ 待重试队列：0 条 ｜ 访问凭证缓存：有 ｜ 定时重试：未开启\n最近队列重试 2026/12/23 13:38:09：全部成功（1 条）"
+    },
+    {
+      "name": "清空 app_token 后测试连接明确报「缺少配置：多维表格 app_token」",
+      "pass": true,
+      "detail": "✗ 测试失败（阶段：config）\n缺少配置：多维表格 app_token\n错误：配置不完整：缺少 多维表格 app_token"
+    },
+    {
+      "name": "补回 app_token 后连接测试恢复成功",
+      "pass": true,
+      "detail": "✓ 连接成功：凭证有效，数据表可读，14 个映射字段全部存在。\n数据表共 14 列：标题、作者、账号、链接、发布时间、保存时间、点赞、转发、回复、收藏、浏览、类型、推文ID、本地路径\n\n提示：这里只验证了「可读」；写入还要求应用是此表格的「可编辑」协作者。若保存时提示 91403/Forbidden，请到表格右上角「…」→「更多」→「添加文档应用」把应用加为可编辑（开启高级权限时需可管理）。"
+    },
+    {
+      "name": "已填配置但未勾选启用：本地保存成功且气泡/悬浮按钮明确提示「飞书同步未开启」，不写入、不入队",
+      "pass": true,
+      "detail": {
+        "feishu": {
+          "error": "飞书同步未开启：设置页没有勾选「保存成功后同步一条记录到飞书多维表格」",
+          "errorCode": "FEISHU_DISABLED",
+          "ok": false
+        },
+        "fabToastC": {
+          "text": "已保存到 2026-12-23_TestUserB_3000000000000000002/\n2026-12-23_TestUserB_3000000000000000002.md\n附件：新写入 0，跳过 1\n飞书多维表格：飞书同步未开启：设置页没有勾选「保存成功后同步一条记录到飞书多维表格」（到设置页勾选启用后再保存一次）",
+          "kind": "toast show warn",
+          "label": "已保存 · 飞书未同步"
+        },
+        "records": 2,
+        "queueC": []
+      }
+    }
+  ],
+  "passed": 25,
+  "total": 25,
+  "allPassed": true
+}
