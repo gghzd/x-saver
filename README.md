@@ -216,6 +216,7 @@ npm run verify:m3     # M3+M4：设置页自动保存 / 预览 / 重置 + Mock �
 说明：
 
 - 端到端验证用 Puppeteer 加载真实扩展（headless），通过请求拦截构造本地 mock X 页面与 mock 飞书开放平台，**不访问真实 X / 飞书**；三个 `verify:*` 脚本都会自动启动测试服务。
+- 可选的 GitHub Actions 单元测试工作流在 `docs/ci-workflow.yml`：复制到 `.github/workflows/ci.yml` 即可在 push / PR 时自动跑 `test:m1` 与 `test:m3`（通过网页端添加该文件，或使用带 `workflow` 权限的 token）。
 - 默认端口 `8787` 被占用时可用 `--port 8791` 指定；`--headed` 可看到界面；结果写入 `docs/*-report.json`。
 - 测试媒体服务首次启动会自动生成 24MB 占位视频 `server/media/clip.mp4`（已列入 `.gitignore`）。
 - 真实环境验收清单与诊断工具见 [`docs/m1-checklist.md`](docs/m1-checklist.md)、[`docs/m3-checklist.md`](docs/m3-checklist.md)、[`docs/diagnose-x-dom.js`](docs/diagnose-x-dom.js)；录制真实 X 响应的说明见 [`docs/capture-fixtures.md`](docs/capture-fixtures.md)。
