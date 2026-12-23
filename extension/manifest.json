@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "X Saver",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "一键把 X（Twitter）推文的正文、图片、视频保存为本地 Markdown（附件放 附件/ 目录），并同步记录到飞书多维表格。",
   "minimum_chrome_version": "120",
   "icons": {

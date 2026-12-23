@@ -49,19 +49,80 @@ function unwrapTweetResult(input) {
 }
 
 // pbs.twimg.com 图片统一换成 name=orig；非 twimg 域名（含本地测试服务）原样返回
+// 注意：视频封面（amplify_video_thumb）等缩略图常带 format=webp，webp 往往只有 small/medium 尺寸，
+// 换成 name=orig 后会 404，所以同时把 format 归一到 jpg（X 的原图/封面都有 jpg 版本）。
 export function toOrigUrl(url) {
   if (!url) return '';
   try {
     const u = new URL(url);
     if (!/(^|\.)twimg\.com$/i.test(u.hostname)) return url;
-    if (u.searchParams.has('name')) u.searchParams.set('name', 'orig');
-    else if (/\/media\/|\/ext_tw_video_thumb\/|\/tweet_video_thumb\/|\/amplify_video_thumb\/|\/card_img\//.test(u.pathname)) {
+    const hasName = u.searchParams.has('name');
+    const mediaPath = /\/media\/|\/ext_tw_video_thumb\/|\/tweet_video_thumb\/|\/amplify_video_thumb\/|\/card_img\//.test(u.pathname);
+    if (hasName || mediaPath) {
       u.searchParams.set('name', 'orig');
+      if ((u.searchParams.get('format') || '').toLowerCase() === 'webp') u.searchParams.set('format', 'jpg');
     }
     return u.toString();
   } catch {
     return url;
   }
+}
+
+// 图片 / 封面的下载兜底候选：当原图地址返回 403/404 时，按顺序尝试其它尺寸与格式。
+// 背景：实测新版 X 的视频封面为 pbs.twimg.com/amplify_video_thumb/...?format=webp&name=medium，
+// 换成 name=orig 后 404（webp 没有 orig 尺寸）；改为 format=jpg / name=large / 裸路径即可下载。
+export function mediaFallbackUrls(url) {
+  const out = [];
+  if (!url || typeof url !== 'string') return out;
+  let base;
+  try {
+    base = new URL(url);
+  } catch {
+    return out;
+  }
+  const isTwimg = /(^|\.)twimg\.com$/i.test(base.hostname);
+  const fmt = (base.searchParams.get('format') || '').toLowerCase();
+  const isThumb = /\/amplify_video_thumb\/|\/ext_tw_video_thumb\/|\/tweet_video_thumb\//i.test(base.pathname);
+  const isMedia = /\/media\//i.test(base.pathname);
+  if (!isTwimg && !fmt) return out; // 无 format 参数的本地/测试 URL 不生成候选
+  const add = (u) => {
+    const s = u.toString();
+    if (s && s !== url && !out.includes(s)) out.push(s);
+  };
+  const clone = () => new URL(base.toString());
+  if (fmt === 'webp') {
+    const v = clone();
+    v.searchParams.set('format', 'jpg');
+    add(v);
+  }
+  if (isThumb) {
+    for (const name of ['orig', 'large', 'medium']) {
+      const v = clone();
+      v.searchParams.set('format', 'jpg');
+      v.searchParams.set('name', name);
+      add(v);
+    }
+    const bare = clone();
+    bare.search = '';
+    add(bare);
+    if (!/\.[a-z0-9]{2,5}$/i.test(bare.pathname)) {
+      const jpg = clone();
+      jpg.search = '';
+      jpg.pathname = `${jpg.pathname}.jpg`;
+      add(jpg);
+    }
+  } else if (isTwimg || isMedia) {
+    for (const name of ['orig', 'large']) {
+      const v = clone();
+      v.searchParams.set('format', 'jpg');
+      v.searchParams.set('name', name);
+      add(v);
+    }
+    const bare = clone();
+    bare.search = '';
+    add(bare);
+  }
+  return out;
 }
 
 export function extFromUrl(url, fallback = 'jpg') {

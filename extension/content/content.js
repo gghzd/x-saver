@@ -391,7 +391,11 @@
   function origDomUrl(url) {
     try {
       const u = new URL(url);
-      if (/(^|\.)twimg\.com$/i.test(u.hostname)) u.searchParams.set('name', 'orig');
+      if (/(^|\.)twimg\.com$/i.test(u.hostname)) {
+        u.searchParams.set('name', 'orig');
+        // 视频封面缩略图常为 format=webp&name=medium；webp 没有 orig 尺寸，换成 name=orig 会 404
+        if ((u.searchParams.get('format') || '').toLowerCase() === 'webp') u.searchParams.set('format', 'jpg');
+      }
       return u.toString();
     } catch {
       return url;
@@ -865,14 +869,30 @@
     return null;
   }
 
+  // 按钮与推文 ID 绑定：X 的 SPA 路由或 React 复用 DOM 后，旧推文的「✓ 已存」状态不能带到新推文上
+  function syncButtonBinding(btn, info) {
+    if (!btn || !info) return;
+    const idStr = String(info.id);
+    if (btn.dataset.xsaverId === idStr) return;
+    btn.dataset.xsaverId = idStr;
+    if (btn.dataset.busy === '1') return;
+    setState(btn, 'idle');
+  }
+
   function ensureButton(article) {
-    if (findOwnButton(article)) return;
+    const existing = findOwnButton(article);
     const info = getArticleInfo(article);
+    if (existing) {
+      syncButtonBinding(existing, info);
+      return;
+    }
     if (!info) {
       diag.noInfo += 1;
       return;
     }
     const wrap = createButton();
+    const btn = wrap.firstElementChild || wrap;
+    btn.dataset.xsaverId = String(info.id);
     article.setAttribute('data-xsaver-root', '1');
     const bar = findActionBar(article);
     let placed = false;
@@ -911,8 +931,12 @@
 
   // X Article 页：在正文容器顶部注入一个「存 MD」按钮（不依赖推文操作栏）
   function ensureArticleButton(root) {
-    if (findOwnButton(root)) return;
     const info = getArticleInfo(root);
+    const existing = findOwnButton(root);
+    if (existing) {
+      syncButtonBinding(existing, info);
+      return;
+    }
     if (!info) {
       diag.noInfo += 1;
       return;
@@ -920,6 +944,8 @@
     const wrap = createButton();
     wrap.style.margin = '0 0 14px 0';
     wrap.style.justifyContent = 'flex-start';
+    const btn = wrap.firstElementChild || wrap;
+    btn.dataset.xsaverId = String(info.id);
     root.setAttribute('data-xsaver-article-root', '1');
     root.setAttribute('data-xsaver-root', '1');
     root.insertBefore(wrap, root.firstChild);
@@ -929,6 +955,7 @@
 
   function scan() {
     try {
+      checkPathChange();
       const artInfo = pageArticleInfo();
       if (artInfo) {
         const artRoot = findArticleRoot();
@@ -984,7 +1011,7 @@
     auth: '#ff7a00',
     error: '#f4212e',
   };
-  const fab = { host: null, btn: null, ic: null, txt: null, toast: null, toastTimer: null, state: 'idle' };
+  const fab = { host: null, btn: null, ic: null, txt: null, toast: null, toastTimer: null, state: 'idle', boundId: null, boundAt: 0 };
 
   function iconSvg(kind) {
     if (kind === 'spinner') {
@@ -1105,6 +1132,43 @@
     }, ms);
   }
 
+  function clearToast() {
+    if (!fab.toast) return;
+    if (fab.toastTimer) {
+      clearTimeout(fab.toastTimer);
+      fab.toastTimer = null;
+    }
+    fab.toast.className = 'toast';
+  }
+
+  // 离开已保存的推文 / 切换页面后，悬浮按钮与气泡回到初始状态（不再对新推文显示「已保存」）
+  function resetFabFeedback() {
+    if (!fab.btn) return;
+    if (fab.state === 'saving') return;
+    fab.boundId = null;
+    clearToast();
+    applyFabState('idle');
+  }
+
+  // SPA 路由变化（pushState/replaceState/popstate）：地址变了就清掉上一条推文的保存反馈
+  let lastPathKey = location.pathname + location.search;
+  function checkPathChange() {
+    const key = location.pathname + location.search;
+    if (key === lastPathKey) return false;
+    lastPathKey = key;
+    resetFabFeedback();
+    return true;
+  }
+
+  // 悬浮按钮当前指向的推文变了（时间线滚动 / 点击进入另一条推文）：清掉旧反馈
+  function checkFabTargetChange() {
+    if (!fab.boundId || fab.state === 'idle' || fab.state === 'saving') return;
+    if (Date.now() - fab.boundAt < 700) return; // 保存完成瞬间目标可能还在稳定，给一点缓冲
+    const target = pickFabTarget();
+    const id = target && target.info ? String(target.info.id) : null;
+    if (!id || id !== fab.boundId) resetFabFeedback();
+  }
+
   // 悬浮按钮的目标：状态页 → 当前主推文；时间线/列表 → 最靠近视口中心的推文
   function pickNearestToViewport(cands) {
     const vh = window.innerHeight || document.documentElement.clientHeight || 800;
@@ -1182,7 +1246,11 @@
       btn.dataset.busy = '1';
       setState(btn, 'saving', '正在保存到本地…');
     }
-    if (viaFab) setFabState('saving');
+    if (viaFab) {
+      setFabState('saving');
+      fab.boundId = String(info.id);
+      fab.boundAt = Date.now();
+    }
     ownSaveAt = Date.now();
 
     const isArticle = info && info.kind === 'article';
@@ -1209,13 +1277,20 @@
         titleMsg = toastMsg = '扩展后台没有响应，请重试';
         toastKind = 'err';
         toastMs = 8000;
+      } else if (res.mdWritten && res.partial) {
+        nextState = 'partial';
+        const names = (res.errors || []).map((e) => `${e.filename}(${e.code})`).join('、');
+        titleMsg = `文件已写入，但有附件失败：${names}`;
+        toastMsg = `Markdown 已保存，但有 ${(res.errors || []).length} 个附件失败：\n${names}`;
+        toastKind = 'warn';
+        toastMs = 8000;
       } else if (res.ok && !res.partial) {
         nextState = 'done';
         const added = (res.attachments || []).length;
         const skipped = (res.skipped || []).length;
         titleMsg = `已保存到 ${res.folderName}/${res.mdName}（新写入附件 ${added}，跳过 ${skipped}）`;
         toastMsg = `已保存到 ${res.folderName}/\n${res.mdName}\n附件：新写入 ${added}，跳过 ${skipped}`;
-      } else if (res.ok && res.partial) {
+      } else if (res.partial) {
         nextState = 'partial';
         const names = (res.errors || []).map((e) => `${e.filename}(${e.code})`).join('、');
         titleMsg = `文件已写入，但有附件失败：${names}`;
@@ -1256,10 +1331,22 @@
 
     if (btn) {
       btn.dataset.busy = '0';
+      btn.dataset.xsaverId = String(info.id);
       setState(btn, nextState, titleMsg);
     }
-    if (viaFab || fab.host) setFabState(nextState);
+    // 只有保存的正是悬浮按钮当前指向的推文（或就是点悬浮按钮发起的）时才更新悬浮按钮状态；
+    // 时间线里点别的推文的内联「存 MD」时，不把悬浮按钮标成「已保存」。
+    const curTarget = pickFabTarget();
+    const curTargetId = curTarget && curTarget.info ? String(curTarget.info.id) : null;
+    const isCurrentTarget = !!curTargetId && curTargetId === String(info.id);
+    const fabShouldUpdate = viaFab || isCurrentTarget;
+    if (fabShouldUpdate) {
+      setFabState(nextState);
+      fab.boundId = String(info.id);
+      fab.boundAt = Date.now();
+    }
     if (
+      fabShouldUpdate &&
       (nextState === 'done' || nextState === 'partial') &&
       res &&
       res.feishu &&
@@ -1301,6 +1388,12 @@
   }
 
   function applyExternalSave(ls) {
+    const savedId = ls.postMeta && ls.postMeta.id ? String(ls.postMeta.id) : '';
+    const target = pickFabTarget();
+    const targetId = target && target.info ? String(target.info.id) : null;
+    // 保存的是另一条推文（其它标签页 / 已切走）：忽略，避免当前页显示上一条推文的「已保存」
+    if (savedId && targetId && savedId !== targetId) return;
+
     let state = 'done';
     let msg = '';
     let kind = 'ok';
@@ -1329,12 +1422,14 @@
       }
     }
     setFabState(state);
+    fab.boundId = savedId || targetId || null;
+    fab.boundAt = Date.now();
     if ((state === 'done' || state === 'partial') && ls.feishu && !ls.feishu.ok && !ls.feishu.skipped && fab.txt) {
       const label = state === 'partial' ? '部分成功 · 飞书未同步' : '已保存 · 飞书未同步';
       fab.txt.textContent = label;
       if (fab.btn) fab.btn.setAttribute('aria-label', `${label}（X Saver）`);
     }
-    const id = ls.postMeta && ls.postMeta.id;
+    const id = savedId;
     if (id) {
       for (const b of document.querySelectorAll(`[${BTN_ATTR}="1"]`)) {
         if (b.dataset.busy === '1') continue;
@@ -1452,6 +1547,11 @@
       window.addEventListener('popstate', scheduleScan);
       // React 可能原地复用/重建操作栏而不触发 childList，定时兜底很轻量
       setInterval(scheduleScan, 2000);
+      // SPA 切换推文 / 时间线滚动到另一条推文：清掉上一条推文的悬浮按钮与气泡状态
+      setInterval(() => {
+        checkPathChange();
+        checkFabTargetChange();
+      }, 1000);
     } catch (err) {
       diag.lastError = `start: ${err && err.message ? err.message : err}`;
       reportDiag();

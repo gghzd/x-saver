@@ -108,7 +108,9 @@ export function buildSaveJob(post, rawSettings = {}, opts = {}) {
         frags.push(videoFrag(filename, item.kind));
       } else if (settings.saveVideos && !item.url && item.poster && settings.saveImages) {
         // 仅 HLS / 受限视频：退化为保存封面图，并记录原帖链接
-        const posterExt = extFromUrl(item.poster, 'jpg');
+        // 封面若为 webp（常见于 amplify_video_thumb），orig 尺寸通常不存在，下载时会回退到 jpg，文件名同用 .jpg
+        const rawPosterExt = extFromUrl(item.poster, 'jpg');
+        const posterExt = rawPosterExt === 'webp' ? 'jpg' : rawPosterExt;
         const filename = makeFilename({ key: `${item.key}_poster`, ext: posterExt }, quoteMode);
         attachments.push({ filename, url: item.poster, kind: 'photo' });
         frags.push(imageFrag(filename, item.alt || '视频封面'));

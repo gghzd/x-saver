@@ -1,5 +1,5 @@
 {
-  "verifiedAt": "2026-12-23T05:37:50.681Z",
+  "verifiedAt": "2026-12-23T14:01:55.027Z",
   "browser": {
     "name": "Microsoft Edge",
     "version": "Edg/159.0.4402.72",
@@ -17,7 +17,7 @@
     "/manifest.json": 1
   },
   "result": {
-    "startedAt": "2026-12-23T05:37:50.004Z",
+    "startedAt": "2026-12-23T14:01:54.534Z",
     "server": "http://127.0.0.1:8788",
     "checks": [
       {
@@ -165,7 +165,7 @@
             {
               "filename": "02_photo.png",
               "bytes": 338114,
-              "ms": 18
+              "ms": 3
             }
           ]
         }
@@ -190,25 +190,25 @@
       }
     ],
     "timings": {
-      "firstWallMs": 177,
+      "firstWallMs": 92,
       "totalBytes": 25683960,
-      "saveMs": 166,
-      "mbPerSec": 147.56,
+      "saveMs": 76,
+      "mbPerSec": 322.29,
       "perAttachment": [
         {
           "filename": "01_photo.png",
           "bytes": 338114,
-          "ms": 28
+          "ms": 27
         },
         {
           "filename": "02_photo.jpg",
           "bytes": 180022,
-          "ms": 4
+          "ms": 3
         },
         {
           "filename": "03_clip.mp4",
           "bytes": 25165824,
-          "ms": 133
+          "ms": 41
         }
       ]
     },
@@ -222,17 +222,17 @@
           {
             "filename": "01_photo.png",
             "bytes": 338114,
-            "ms": 28
+            "ms": 27
           },
           {
             "filename": "02_photo.jpg",
             "bytes": 180022,
-            "ms": 4
+            "ms": 3
           },
           {
             "filename": "03_clip.mp4",
             "bytes": 25165824,
-            "ms": 133
+            "ms": 41
           }
         ],
         "skipped": [],
@@ -241,8 +241,8 @@
           "name": "2026-12-23_风之旅人_2034567890123.md",
           "bytes": 503
         },
-        "ms": 166,
-        "orchestrationMs": 177,
+        "ms": 76,
+        "orchestrationMs": 92,
         "offscreenAlive": true
       },
       "second": {
@@ -261,8 +261,8 @@
           "name": "2026-12-23_风之旅人_2034567890123.md",
           "bytes": 503
         },
-        "ms": 27,
-        "orchestrationMs": 28,
+        "ms": 1,
+        "orchestrationMs": 6,
         "offscreenAlive": true
       },
       "partial": {
@@ -274,7 +274,7 @@
           {
             "filename": "02_photo.png",
             "bytes": 338114,
-            "ms": 18
+            "ms": 3
           }
         ],
         "skipped": [],
@@ -289,8 +289,8 @@
           "name": "2026-12-23_失败用例_2034567890999.md",
           "bytes": 472
         },
-        "ms": 27,
-        "orchestrationMs": 28,
+        "ms": 5,
+        "orchestrationMs": 5,
         "offscreenAlive": true
       }
     },
@@ -304,7 +304,7 @@
     ],
     "runtime": {
       "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0",
-      "extensionVersion": "0.4.0",
+      "extensionVersion": "0.4.1",
       "sw": "n/a",
       "opfsPermission": "granted",
       "offscreenAliveAfter": true,
@@ -320,10 +320,10 @@
     "passed": 13,
     "total": 13,
     "allPassed": true,
-    "finishedAt": "2026-12-23T05:37:50.409Z"
+    "finishedAt": "2026-12-23T14:01:54.737Z"
   },
   "writeResult": {
-    "startedAt": "2026-12-23T05:37:50.467Z",
+    "startedAt": "2026-12-23T14:01:54.805Z",
     "server": "http://127.0.0.1:8788",
     "checks": [
       {
@@ -350,7 +350,7 @@
           "skipped": 0,
           "errors": [],
           "ms": 50,
-          "wallMs": 50
+          "wallMs": 51
         }
       },
       {
@@ -391,17 +391,17 @@
         {
           "filename": "01_photo.png",
           "bytes": 338114,
-          "ms": 3
+          "ms": 4
         },
         {
           "filename": "02_photo.jpg",
           "bytes": 180022,
-          "ms": 4
+          "ms": 2
         },
         {
           "filename": "03_clip.mp4",
           "bytes": 25165824,
-          "ms": 41
+          "ms": 43
         }
       ],
       "skipped": [],
@@ -411,10 +411,10 @@
         "bytes": 509
       },
       "ms": 50,
-      "orchestrationMs": 50,
+      "orchestrationMs": 51,
       "offscreenAlive": true
     },
-    "wallMs": 50,
-    "finishedAt": "2026-12-23T05:37:50.566Z"
+    "wallMs": 51,
+    "finishedAt": "2026-12-23T14:01:54.905Z"
   }
 }

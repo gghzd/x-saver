@@ -1,5 +1,15 @@
 # 更新日志
 
+## v0.4.1 — 2026-12-23
+
+- **修复视频封面 404 导致保存被标成失败**：新版 X 的视频封面为 `amplify_video_thumb/...?format=webp&name=medium`，此前统一换成 `name=orig` 后 webp 没有该尺寸会 404。现在：`toOrigUrl` / DOM 提取把封面 `format=webp` 归一到 `jpg`；下载遇到 403/404 时按 `format=jpg` → `name=orig/large/medium` → 裸路径 / `.jpg` 依次回退（`mediaFallbackUrls`）；封面文件名统一用 `.jpg`
+- **「部分成功」不再误报成「保存失败」**：Markdown 已写入但个别附件失败时，后台 `ok=true + partial=true`；页面悬浮按钮显示「部分成功」、气泡显示「Markdown 已保存，但有 N 个附件失败」，弹窗/设置页同步显示部分成功
+- **换推文后不再残留「已保存」**：
+  - SPA 路由切换（`pushState` / 地址变化）时，悬浮按钮与气泡重置为初始状态
+  - 内联「存 MD」按钮与推文 ID 绑定，React 复用 DOM 容器换成另一条推文时自动重置回「存 MD」
+  - 悬浮按钮绑定当前推文：时间线滚动到别的推文、或在别的推文上保存/其它标签页保存，都不会把当前推文显示成「已保存」
+- 自动化：`test:m1` 20/20（新增封面归一与兜底候选、DOM 封面文件名）、`verify:m1` 新增 5 项（封面回退成功、全部 404 部分成功、SPA 切换重置、DOM 复用重置、滚动目标变化重置）
+
 ## v0.4.0 — 2026-12-23
 
 - **X Article 长文页支持**：打开 `x.com/<作者>/article/<id>`（或 `x.com/i/article/<id>`）时，在阅读区顶部注入「存 MD」，右下角同样显示悬浮按钮

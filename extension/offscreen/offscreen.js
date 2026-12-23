@@ -1,6 +1,7 @@
 // Offscreen 写入器：读取 IndexedDB 里的目录句柄，创建目录、并发流式下载附件、写入 Markdown。
 // 支持：并发池、可重试错误重试、单文件大小上限、部分失败隔离、无附件时不创建附件目录。
 import { getHandle } from '../shared/handle-store.js';
+import { mediaFallbackUrls } from '../shared/normalize.js';
 
 function codedError(code, message) {
   const err = new Error(message);
@@ -26,15 +27,35 @@ function isRetryable(err) {
 }
 
 async function downloadToFile(dir, media) {
-  let resp;
-  try {
-    resp = await fetch(media.url, { cache: 'no-store' });
-  } catch (err) {
-    throw codedError('NETWORK', `网络请求失败: ${err && err.message ? err.message : err}`);
+  const candidates = [media.url, ...mediaFallbackUrls(media.url)];
+  let resp = null;
+  let firstHttpErr = null;
+  for (let i = 0; i < candidates.length; i++) {
+    const url = candidates[i];
+    let r;
+    try {
+      r = await fetch(url, { cache: 'no-store' });
+    } catch (err) {
+      throw codedError('NETWORK', `网络请求失败: ${err && err.message ? err.message : err}`);
+    }
+    if (r.ok) {
+      resp = r;
+      break;
+    }
+    const err = codedError(`HTTP_${r.status}`, `下载失败 HTTP ${r.status}: ${media.url}`);
+    // 403/404 时尝试兜底地址（如视频封面 webp→jpg、name=orig→large）；其它错误保持原有重试逻辑
+    if ((r.status === 404 || r.status === 403) && i < candidates.length - 1) {
+      if (!firstHttpErr) firstHttpErr = err;
+      try {
+        if (r.body) await r.body.cancel();
+      } catch {
+        /* ignore */
+      }
+      continue;
+    }
+    throw err;
   }
-  if (!resp.ok) {
-    throw codedError(`HTTP_${resp.status}`, `下载失败 HTTP ${resp.status}: ${media.url}`);
-  }
+  if (!resp) throw firstHttpErr || codedError('HTTP_404', `下载失败: ${media.url}`);
   if (!resp.body) {
     throw codedError('NO_BODY', `响应没有可读流: ${media.url}`);
   }

@@ -3,7 +3,7 @@
 ![X Saver](docs/banner.svg)
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.4.0-1d9bf0?style=flat-square" />
+  <img alt="version" src="https://img.shields.io/badge/version-0.4.1-1d9bf0?style=flat-square" />
   <img alt="license" src="https://img.shields.io/badge/license-MIT-00ba7c?style=flat-square" />
   <img alt="manifest" src="https://img.shields.io/badge/Manifest-V3-0f172a?style=flat-square" />
   <img alt="chrome" src="https://img.shields.io/badge/Chrome%20%2F%20Edge-%E2%89%A5120-4285F4?style=flat-square" />
@@ -235,7 +235,7 @@ npm run verify:m3     # M3+M4：设置页自动保存 / 预览 / 重置 + Mock �
 
 ## 版本记录
 
-见 [CHANGELOG.md](CHANGELOG.md)。当前版本 **v0.4.0**（2026-12-23）：补齐 X Article 长文页，推文 / 长文 / 飞书同步 / 设置页均已真实环境验证。
+见 [CHANGELOG.md](CHANGELOG.md)。当前版本 **v0.4.1**（2026-12-23）：修复视频封面（webp 缩略图）404 与部分失败误报「保存失败」，以及保存后切换到别的推文仍显示「已保存」；v0.4.0 补齐 X Article 长文页。
 
 ## 关注「刚刚好知道」
 

@@ -1,5 +1,5 @@
 {
-  "verifiedAt": "2026-12-23T05:37:51.649Z",
+  "verifiedAt": "2026-12-23T14:01:26.801Z",
   "browser": {
     "name": "Microsoft Edge",
     "version": "Edg/159.0.4402.72",
@@ -7,15 +7,15 @@
   },
   "server": "http://127.0.0.1:8791",
   "extensionId": "apmmabfapoggjlfdllgkafdoolbbfock",
-  "markdownPreviewA": "---\ntitle: \"火星日落真的很美 🌅 https://example.com/mars\"\nsource: \"https://x.com/NASA/status/2034567890123\"\nauthor: \"NASA\"\nhandle: \"@NASA\"\npublished: \"2026-12-22T08:00:00.000Z\"\nsaved: \"2026-12-23T05:37:53.033Z\"\nlikes: 1234\nretweets: 56\nreplies: 7\nbookmarks: 89\nviews: 10000\ntype: \"tweet\"\n---\n\n# 火星日落真的很美 🌅 https://example.com/mars\n\n火星日落真的很美 🌅 https://example.com/mars\n\n![火星日落](附件/01_3_AAA.png)\n![](附件/02_3_AAB.jpg)\n\n> **引用推文** @ESA（European Space Agency） · https://x.com/ESA/status/2034567890001\n>\n> 引用推文正文 #太空 https://example.org/esa\n>\n> ![引用图](附件/q01_3_QAA.png)\n",
-  "popupDiag": "扩展版本：v0.4.0\n页面检测：当前标签页不是 X：chrome-extension://apmmabfapoggjlfdllgkafdoolbbfock/popup/popup.html\n最近上报 13:37:52：注入 3 / 推文 3 / 容器识别 testid / 缓存 2 / 方式 {\"climb\":1,\"group\":2}\n拦截桥统计：graphql 响应 1，已解析 1，命中推文 2（最近 TweetDetail，2261 字节）\n最近 GraphQL 响应（op | 路径 | 状态 | 字节 | 命中 | 顶层字段）：\n  - TweetDetail | x.com/i/api/graphql/mockhash/TweetDetail | 200 | 2261B | 命中 2 | {data} | {\"data\":{\"tweetResult\":{\"result\":{\"__typename\":\"Tweet\",\"rest_id\":\"2034567890123\",\"core\":{\"user_results\":{\"result\":{\"__typename\":\"User\",\"lega\n最近一次保存：成功 · 2026-12-23_NASA_2034567890123/2026-12-23_NASA_2034567890123.md ｜ 飞书：未触发（飞书未开启或未配置）\n飞书状态：开关 未启用 ｜ 配置 不完整（缺 App ID、App Secret、多维表格 app_token、数据表 table_id） ｜ 已同步 0 条 ｜ 待重试 0 条 ｜ 尚无同步记录",
-  "markdownPreviewB": "---\ntitle: \"DOM 兜底文本 #测试\"\nsource: \"https://x.com/DOMUser/status/9999999999\"\nauthor: \"DOM 用户\"\nhandle: \"@DOMUser\"\npublished: \"2026-12-22T01:02:03.000Z\"\nsaved: \"2026-12-23T05:37:53.721Z\"\nlikes: 12000\nretweets: 0\nreplies: 5\nbookmarks: 1\nviews: 0\ntype: \"tweet\"\n---\n\n# DOM 兜底文本 #测试\n\nDOM 兜底文本 #测试\n第二行\n\n![兜底图](附件/01_dom1.jpg)\n",
+  "markdownPreviewA": "---\ntitle: \"火星日落真的很美 🌅 https://example.com/mars\"\nsource: \"https://x.com/NASA/status/2034567890123\"\nauthor: \"NASA\"\nhandle: \"@NASA\"\npublished: \"2026-12-22T08:00:00.000Z\"\nsaved: \"2026-12-23T14:01:28.169Z\"\nlikes: 1234\nretweets: 56\nreplies: 7\nbookmarks: 89\nviews: 10000\ntype: \"tweet\"\n---\n\n# 火星日落真的很美 🌅 https://example.com/mars\n\n火星日落真的很美 🌅 https://example.com/mars\n\n![火星日落](附件/01_3_AAA.png)\n![](附件/02_3_AAB.jpg)\n\n> **引用推文** @ESA（European Space Agency） · https://x.com/ESA/status/2034567890001\n>\n> 引用推文正文 #太空 https://example.org/esa\n>\n> ![引用图](附件/q01_3_QAA.png)\n",
+  "popupDiag": "扩展版本：v0.4.1\n页面检测：当前标签页不是 X：chrome-extension://apmmabfapoggjlfdllgkafdoolbbfock/popup/popup.html\n最近上报 22:01:28：注入 3 / 推文 3 / 容器识别 testid / 缓存 2 / 方式 {\"climb\":1,\"group\":2}\n拦截桥统计：graphql 响应 1，已解析 1，命中推文 2（最近 TweetDetail，2261 字节）\n最近 GraphQL 响应（op | 路径 | 状态 | 字节 | 命中 | 顶层字段）：\n  - TweetDetail | x.com/i/api/graphql/mockhash/TweetDetail | 200 | 2261B | 命中 2 | {data} | {\"data\":{\"tweetResult\":{\"result\":{\"__typename\":\"Tweet\",\"rest_id\":\"2034567890123\",\"core\":{\"user_results\":{\"result\":{\"__typename\":\"User\",\"lega\n最近一次保存：成功 · 2026-12-23_NASA_2034567890123/2026-12-23_NASA_2034567890123.md ｜ 飞书：未触发（飞书未开启或未配置）\n飞书状态：开关 未启用 ｜ 配置 不完整（缺 App ID、App Secret、多维表格 app_token、数据表 table_id） ｜ 已同步 0 条 ｜ 待重试 0 条 ｜ 尚无同步记录",
+  "markdownPreviewB": "---\ntitle: \"DOM 兜底文本 #测试\"\nsource: \"https://x.com/DOMUser/status/9999999999\"\nauthor: \"DOM 用户\"\nhandle: \"@DOMUser\"\npublished: \"2026-12-22T01:02:03.000Z\"\nsaved: \"2026-12-23T14:01:28.606Z\"\nlikes: 12000\nretweets: 0\nreplies: 5\nbookmarks: 1\nviews: 0\ntype: \"tweet\"\n---\n\n# DOM 兜底文本 #测试\n\nDOM 兜底文本 #测试\n第二行\n\n![兜底图](附件/01_dom1.jpg)\n",
   "serverStats": {
     "/media/photo1.png": 2,
     "/media/photo2.jpg": 2,
     "/stats": 1
   },
-  "markdownPreviewNewX": "---\ntitle: \"想做 AI 一人公司的兄弟，今晚一定要试试！ 直接把这 8 张图丢给 AI。\"\nsource: \"https://x.com/AIFinderLab/status/2134990052291920087\"\nauthor: \"AI 折腾哥\"\nhandle: \"@AIFinderLab\"\npublished: \"2026-12-21T12:31:00.000Z\"\nsaved: \"2026-12-23T05:37:55.202Z\"\nlikes: 1237\nretweets: 255\nreplies: 61\nbookmarks: 1488\nviews: 81000\ntype: \"tweet\"\n---\n\n# 想做 AI 一人公司的兄弟，今晚一定要试试！ 直接把这 8 张图丢给 AI。\n\n想做 AI 一人公司的兄弟，今晚一定要试试！ 直接把这 8 张图丢给 AI。\n\n![图像](附件/01_dom1.png)\n![图像](附件/02_dom2.jpg)\n",
+  "markdownPreviewNewX": "---\ntitle: \"想做 AI 一人公司的兄弟，今晚一定要试试！ 直接把这 8 张图丢给 AI。\"\nsource: \"https://x.com/AIFinderLab/status/2134990052291920087\"\nauthor: \"AI 折腾哥\"\nhandle: \"@AIFinderLab\"\npublished: \"2026-12-21T12:31:00.000Z\"\nsaved: \"2026-12-23T14:01:30.018Z\"\nlikes: 1237\nretweets: 255\nreplies: 61\nbookmarks: 1488\nviews: 81000\ntype: \"tweet\"\n---\n\n# 想做 AI 一人公司的兄弟，今晚一定要试试！ 直接把这 8 张图丢给 AI。\n\n想做 AI 一人公司的兄弟，今晚一定要试试！ 直接把这 8 张图丢给 AI。\n\n![图像](附件/01_dom1.png)\n![图像](附件/02_dom2.jpg)\n",
   "fabInfo": {
     "fabInfo": {
       "hasHost": true,
@@ -42,7 +42,7 @@
       "marked": true
     }
   },
-  "markdownPreviewArticle": "---\ntitle: \"AI 一人公司：从 0 到 1 搭团队\"\nsource: \"https://x.com/AIFinderLab/article/1234567890123456789\"\nauthor: \"AI 折腾哥\"\nhandle: \"@AIFinderLab\"\npublished: \"2026-12-22T06:30:00.000Z\"\nsaved: \"2026-12-23T05:37:56.899Z\"\nlikes: 1237\nretweets: 255\nreplies: 61\nbookmarks: 1488\nviews: 82000\ntype: \"article\"\n---\n\n# AI 一人公司：从 0 到 1 搭团队\n\n这是文章开头，**重点是分工**。\n\n## 岗位怎么分\n\n参考链接：[这里](https://x.com/AIFinderLab/status/1) 或 [外部指南](https://example.com/guide)\n\n- 先定流程\n\n- 再上工具\n\n> 少即是多\n\n*斜体提醒* 以及 `npx ai-team`\n\n结尾段落。\n\n![流程总览](附件/01_dom1.png)\n![提示词示例](附件/02_dom2.jpg)\n",
+  "markdownPreviewArticle": "---\ntitle: \"AI 一人公司：从 0 到 1 搭团队\"\nsource: \"https://x.com/AIFinderLab/article/1234567890123456789\"\nauthor: \"AI 折腾哥\"\nhandle: \"@AIFinderLab\"\npublished: \"2026-12-22T06:30:00.000Z\"\nsaved: \"2026-12-23T14:01:31.150Z\"\nlikes: 1237\nretweets: 255\nreplies: 61\nbookmarks: 1488\nviews: 82000\ntype: \"article\"\n---\n\n# AI 一人公司：从 0 到 1 搭团队\n\n这是文章开头，**重点是分工**。\n\n## 岗位怎么分\n\n参考链接：[这里](https://x.com/AIFinderLab/status/1) 或 [外部指南](https://example.com/guide)\n\n- 先定流程\n\n- 再上工具\n\n> 少即是多\n\n*斜体提醒* 以及 `npx ai-team`\n\n结尾段落。\n\n![流程总览](附件/01_dom1.png)\n![提示词示例](附件/02_dom2.jpg)\n",
   "checks": [
     {
       "name": "选项页可加载，保存目录设为 OPFS 沙箱 m0-demo",
@@ -107,10 +107,10 @@
       "pass": true,
       "detail": {
         "articles": 3,
-        "at": 1798004272865,
+        "at": 1798034487998,
         "bridge": {
           "gqlSeen": 1,
-          "lastAt": 1798004272502,
+          "lastAt": 1798034487630,
           "lastBytes": 2261,
           "lastError": null,
           "lastMatched": 2,
@@ -120,7 +120,7 @@
           "parsed": 1,
           "recent": [
             {
-              "at": 1798004272502,
+              "at": 1798034487630,
               "bytes": 2261,
               "dataKeys": "tweetResult",
               "error": null,
@@ -145,12 +145,12 @@
         },
         "noInfo": 0,
         "readyState": "interactive",
-        "receivedAt": 1798004272867,
+        "receivedAt": 1798034488000,
         "rootMethod": "testid",
-        "tabId": 1160233690,
+        "tabId": 786916019,
         "tabUrl": "https://x.com/NASA/status/2034567890123",
         "url": "https://x.com/NASA/status/2034567890123",
-        "version": "0.4.0"
+        "version": "0.4.1"
       }
     },
     {
@@ -158,7 +158,7 @@
       "pass": true,
       "detail": [
         {
-          "at": 1798004272502,
+          "at": 1798034487630,
           "bytes": 2261,
           "dataKeys": "tweetResult",
           "error": null,
@@ -231,17 +231,17 @@
           {
             "bytes": 338114,
             "filename": "01_3_AAA.png",
-            "ms": 127
+            "ms": 44
           },
           {
             "bytes": 180022,
             "filename": "02_3_AAB.jpg",
-            "ms": 125
+            "ms": 43
           },
           {
             "bytes": 338114,
             "filename": "q01_3_QAA.png",
-            "ms": 7
+            "ms": 5
           }
         ],
         "skipped": [],
@@ -302,11 +302,11 @@
       }
     },
     {
-      "name": "弹窗页：版本号 v0.4.0 + 诊断卡片显示最近上报（注入 3 / 推文 3 / 方式 group+climb）",
+      "name": "弹窗页：版本号 v0.4.1 + 诊断卡片显示最近上报（注入 3 / 推文 3 / 方式 group+climb）",
       "pass": true,
       "detail": {
-        "ver": "v0.4.0",
-        "diag": "扩展版本：v0.4.0\n页面检测：当前标签页不是 X：chrome-extension://apmmabfapoggjlfdllgkafdoolbbfock/popup/popup.html\n最近上报 13:37:52：注入 3 / 推文 3 / 容器识别 testid / 缓存 2 / 方式 {\"climb\":1,\"group\":2}\n拦截桥统计：graphql 响应 1，已解析 1，命中推文 2（最近 TweetDetail，2261 字节）\n最近 GraphQL 响应（op | 路径 | 状态 | 字节 | 命中 | 顶层字段）：\n  - TweetDetail | x.com/i/api/graphql/mockhash/TweetDetail | 200 | 2261B | 命中 2 | {data} | {\"data\":{\"tweetResult\":{\"result\":{\"__typename\":\"Tweet\",\"rest_id\":\"2034567890123\",\"core\":{\"user_results\":{\"result\":{\"__typename\":\"User\",\"lega\n最近一次保存：成功 · 2026-12-23_NASA_2034567890123/2026-12-23_NASA_2034567890123.md ｜ 飞书：未触发（飞书未开启或未配置）\n飞书状态：开关 未启用 ｜ 配置 不完整（缺 App ID、App Secret、多维表格 app_token、数据表 table_id） ｜ 已同步 0 条 ｜ 待重试 0 条 ｜ 尚无同步记录"
+        "ver": "v0.4.1",
+        "diag": "扩展版本：v0.4.1\n页面检测：当前标签页不是 X：chrome-extension://apmmabfapoggjlfdllgkafdoolbbfock/popup/popup.html\n最近上报 22:01:28：注入 3 / 推文 3 / 容器识别 testid / 缓存 2 / 方式 {\"climb\":1,\"group\":2}\n拦截桥统计：graphql 响应 1，已解析 1，命中推文 2（最近 TweetDetail，2261 字节）\n最近 GraphQL 响应（op | 路径 | 状态 | 字节 | 命中 | 顶层字段）：\n  - TweetDetail | x.com/i/api/graphql/mockhash/TweetDetail | 200 | 2261B | 命中 2 | {data} | {\"data\":{\"tweetResult\":{\"result\":{\"__typename\":\"Tweet\",\"rest_id\":\"2034567890123\",\"core\":{\"user_results\":{\"result\":{\"__typename\":\"User\",\"lega\n最近一次保存：成功 · 2026-12-23_NASA_2034567890123/2026-12-23_NASA_2034567890123.md ｜ 飞书：未触发（飞书未开启或未配置）\n飞书状态：开关 未启用 ｜ 配置 不完整（缺 App ID、App Secret、多维表格 app_token、数据表 table_id） ｜ 已同步 0 条 ｜ 待重试 0 条 ｜ 尚无同步记录"
       }
     },
     {
@@ -337,7 +337,7 @@
           {
             "bytes": 180022,
             "filename": "01_dom1.jpg",
-            "ms": 9
+            "ms": 8
           }
         ]
       }
@@ -346,7 +346,7 @@
       "name": "DOM 兜底 Markdown：正文/标题来自 DOM、附件名为 01_dom1.jpg 且字节数 180022",
       "pass": true,
       "detail": {
-        "mdSnippet": "---\ntitle: \"DOM 兜底文本 #测试\"\nsource: \"https://x.com/DOMUser/status/9999999999\"\nauthor: \"DOM 用户\"\nhandle: \"@DOMUser\"\npublished: \"2026-12-22T01:02:03.000Z\"\nsaved: \"2026-12-23T05:37:53.721Z\"\nlikes: 12000\nretweets: 0\nreplies: 5\nbookmarks: 1\nviews: 0\ntype: \"tweet\"\n---\n\n# DOM 兜底文本 #测试\n\nDOM 兜底文本 #测试\n第二行\n\n![兜底图](附件/01_dom1.jpg)\n",
+        "mdSnippet": "---\ntitle: \"DOM 兜底文本 #测试\"\nsource: \"https://x.com/DOMUser/status/9999999999\"\nauthor: \"DOM 用户\"\nhandle: \"@DOMUser\"\npublished: \"2026-12-22T01:02:03.000Z\"\nsaved: \"2026-12-23T14:01:28.606Z\"\nlikes: 12000\nretweets: 0\nreplies: 5\nbookmarks: 1\nviews: 0\ntype: \"tweet\"\n---\n\n# DOM 兜底文本 #测试\n\nDOM 兜底文本 #测试\n第二行\n\n![兜底图](附件/01_dom1.jpg)\n",
         "attachB": {
           "path": "2026-12-23_DOMUser_9999999999/附件/01_dom1.jpg",
           "kind": "file",
@@ -378,7 +378,7 @@
       "pass": true,
       "detail": {
         "articles": 1,
-        "at": 1798004274128,
+        "at": 1798034488963,
         "bridge": null,
         "cache": 0,
         "fab": true,
@@ -390,12 +390,12 @@
         },
         "noInfo": 0,
         "readyState": "interactive",
-        "receivedAt": 1798004274128,
+        "receivedAt": 1798034488964,
         "rootMethod": "anchor",
-        "tabId": 1160233699,
+        "tabId": 786916028,
         "tabUrl": "https://x.com/Redesign/status/7777777777",
         "url": "https://x.com/Redesign/status/7777777777",
-        "version": "0.4.0"
+        "version": "0.4.1"
       }
     },
     {
@@ -488,12 +488,12 @@
           {
             "bytes": 338114,
             "filename": "01_dom1.png",
-            "ms": 7
+            "ms": 10
           },
           {
             "bytes": 180022,
             "filename": "02_dom2.jpg",
-            "ms": 6
+            "ms": 10
           }
         ],
         "errors": []
@@ -503,7 +503,7 @@
       "name": "新版 X 落盘 Markdown：中文作者/发布时间/互动数/正文/附件引用齐全，图片字节数与源文件一致",
       "pass": true,
       "detail": {
-        "mdNewX": "---\ntitle: \"想做 AI 一人公司的兄弟，今晚一定要试试！ 直接把这 8 张图丢给 AI。\"\nsource: \"https://x.com/AIFinderLab/status/2134990052291920087\"\nauthor: \"AI 折腾哥\"\nhandle: \"@AIFinderLab\"\npublished: \"2026-12-21T12:31:00.000Z\"\nsaved: \"2026-12-23T05:37:55.202Z\"\nlikes: 1237\nretweets: 255\nreplies: 61\nbookmarks: 1488\nviews: 81000\ntype: \"tweet\"\n---\n\n# 想做 AI 一人公司的兄弟，今晚一定要试试！ 直接把这 8 张图丢给 AI。\n\n想做 AI 一人公司的兄弟，今晚一定要试试！ 直接把这 8 张图丢给 AI。\n\n![图像](附件/01_dom1.png)\n![图像](附件/02_dom2.jpg)\n",
+        "mdNewX": "---\ntitle: \"想做 AI 一人公司的兄弟，今晚一定要试试！ 直接把这 8 张图丢给 AI。\"\nsource: \"https://x.com/AIFinderLab/status/2134990052291920087\"\nauthor: \"AI 折腾哥\"\nhandle: \"@AIFinderLab\"\npublished: \"2026-12-21T12:31:00.000Z\"\nsaved: \"2026-12-23T14:01:30.018Z\"\nlikes: 1237\nretweets: 255\nreplies: 61\nbookmarks: 1488\nviews: 81000\ntype: \"tweet\"\n---\n\n# 想做 AI 一人公司的兄弟，今晚一定要试试！ 直接把这 8 张图丢给 AI。\n\n想做 AI 一人公司的兄弟，今晚一定要试试！ 直接把这 8 张图丢给 AI。\n\n![图像](附件/01_dom1.png)\n![图像](附件/02_dom2.jpg)\n",
         "sizesNewX": {
           "01_dom1.png": 338114,
           "02_dom2.jpg": 180022
@@ -591,12 +591,12 @@
           {
             "bytes": 338114,
             "filename": "01_dom1.png",
-            "ms": 17
+            "ms": 8
           },
           {
             "bytes": 180022,
             "filename": "02_dom2.jpg",
-            "ms": 17
+            "ms": 8
           }
         ],
         "postMeta": {
@@ -621,15 +621,132 @@
       "name": "X Article 落盘 Markdown：type=article / 标题 H1 / 正文层级与内联样式保留 / 附件引用与字节数一致",
       "pass": true,
       "detail": {
-        "mdArt": "---\ntitle: \"AI 一人公司：从 0 到 1 搭团队\"\nsource: \"https://x.com/AIFinderLab/article/1234567890123456789\"\nauthor: \"AI 折腾哥\"\nhandle: \"@AIFinderLab\"\npublished: \"2026-12-22T06:30:00.000Z\"\nsaved: \"2026-12-23T05:37:56.899Z\"\nlikes: 1237\nretweets: 255\nreplies: 61\nbookmarks: 1488\nviews: 82000\ntype: \"article\"\n---\n\n# AI 一人公司：从 0 到 1 搭团队\n\n这是文章开头，**重点是分工**。\n\n## 岗位怎么分\n\n参考链接：[这里](https://x.com/AIFinderLab/status/1) 或 [外部指南](https://example.com/guide)\n\n- 先定流程\n\n- 再上工具\n\n> 少即是多\n\n*斜体提醒* 以及 `npx ai-team`\n\n结尾段落。\n\n![流程总览](附件/01_dom1.png)\n![提示词示例](附件/02_dom2.jpg)\n",
+        "mdArt": "---\ntitle: \"AI 一人公司：从 0 到 1 搭团队\"\nsource: \"https://x.com/AIFinderLab/article/1234567890123456789\"\nauthor: \"AI 折腾哥\"\nhandle: \"@AIFinderLab\"\npublished: \"2026-12-22T06:30:00.000Z\"\nsaved: \"2026-12-23T14:01:31.150Z\"\nlikes: 1237\nretweets: 255\nreplies: 61\nbookmarks: 1488\nviews: 82000\ntype: \"article\"\n---\n\n# AI 一人公司：从 0 到 1 搭团队\n\n这是文章开头，**重点是分工**。\n\n## 岗位怎么分\n\n参考链接：[这里](https://x.com/AIFinderLab/status/1) 或 [外部指南](https://example.com/guide)\n\n- 先定流程\n\n- 再上工具\n\n> 少即是多\n\n*斜体提醒* 以及 `npx ai-team`\n\n结尾段落。\n\n![流程总览](附件/01_dom1.png)\n![提示词示例](附件/02_dom2.jpg)\n",
         "sizesArt": {
           "01_dom1.png": 338114,
           "02_dom2.jpg": 180022
         }
       }
+    },
+    {
+      "name": "视频封面 webp 原地址 404：自动回退 jpg 成功，封面以 01_dom1_poster.jpg 落盘（180022B）、无错误",
+      "pass": true,
+      "detail": {
+        "lastPosterOk": {
+          "ok": true,
+          "partial": false,
+          "errors": [],
+          "attachments": [
+            {
+              "bytes": 180022,
+              "filename": "01_dom1_poster.jpg",
+              "ms": 15
+            }
+          ]
+        },
+        "posterFilenames": [
+          {
+            "name": "01_dom1_poster.jpg",
+            "size": 180022
+          }
+        ],
+        "lastPosterTree": {
+          "state": "done",
+          "label": "✓ 已存"
+        }
+      }
+    },
+    {
+      "name": "封面所有候选都 404：Markdown 已写入并显示「部分成功 / ⚠ 部分」（不再误报保存失败），lastSave ok=true + partial=true",
+      "pass": true,
+      "detail": {
+        "lastPosterBad": {
+          "ok": true,
+          "partial": true,
+          "mdWritten": true,
+          "errors": [
+            {
+              "code": "HTTP_404",
+              "filename": "01_dom1_poster.jpg",
+              "message": "下载失败 HTTP 404: http://127.0.0.1:8791/media/missing-poster?format=webp&name=orig"
+            }
+          ]
+        },
+        "fabBad": {
+          "state": "partial",
+          "label": "部分成功",
+          "toast": "Markdown 已保存，但有 1 个附件失败：\n01_dom1_poster.jpg(HTTP_404)",
+          "toastShown": true
+        }
+      }
+    },
+    {
+      "name": "保存第一条推文后：该推文按钮与悬浮按钮显示已保存，另一条推文仍为「存 MD」",
+      "pass": true,
+      "detail": {
+        "btnsSpaA": {
+          "a": {
+            "state": "done",
+            "label": "✓ 已存"
+          },
+          "b": {
+            "state": "idle",
+            "label": "存 MD"
+          }
+        },
+        "fabSpaA": {
+          "state": "done",
+          "label": "已保存",
+          "toast": "已保存到 2026-12-23_Spauser_7000000000000000001/\n2026-12-23_Spauser_7000000000000000001.md\n附件：新写入 0，跳过 0",
+          "toastShown": true
+        }
+      }
+    },
+    {
+      "name": "SPA 切换到另一条推文后：悬浮按钮回到「保存为 Markdown」、旧气泡收起（不再显示已保存）",
+      "pass": true,
+      "detail": {
+        "state": "idle",
+        "label": "保存为 Markdown",
+        "toast": "已保存到 2026-12-23_Spauser_7000000000000000001/\n2026-12-23_Spauser_7000000000000000001.md\n附件：新写入 0，跳过 0",
+        "toastShown": false
+      }
+    },
+    {
+      "name": "React 复用 DOM 换成另一条推文后：旧推文的「✓ 已存」按钮重置为「存 MD」",
+      "pass": true,
+      "detail": {
+        "a": {
+          "state": "idle",
+          "label": "存 MD"
+        },
+        "b": {
+          "state": "idle",
+          "label": "存 MD"
+        }
+      }
+    },
+    {
+      "name": "时间线滚动到另一条推文后：悬浮按钮重置为「保存为 Markdown」，不残留上一条的已保存状态",
+      "pass": true,
+      "detail": {
+        "fabSpaB": {
+          "state": "done",
+          "label": "已保存",
+          "toast": "已保存到 2026-12-23_Spauser_7000000000000000002/\n2026-12-23_Spauser_7000000000000000002.md\n附件：新写入 0，跳过 0",
+          "toastShown": true
+        },
+        "fabSpaBack": {
+          "state": "idle",
+          "label": "保存为 Markdown",
+          "toast": "已保存到 2026-12-23_Spauser_7000000000000000002/\n2026-12-23_Spauser_7000000000000000002.md\n附件：新写入 0，跳过 0",
+          "toastShown": false
+        },
+        "folderB": "2026-12-23_Spauser_7000000000000000002"
+      }
     }
   ],
-  "passed": 31,
-  "total": 31,
+  "passed": 37,
+  "total": 37,
   "allPassed": true
 }

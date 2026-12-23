@@ -14,6 +14,7 @@ import {
   pickVideoVariant,
   toOrigUrl,
   extFromUrl,
+  mediaFallbackUrls,
 } from '../extension/shared/normalize.js';
 import { buildSaveJob, computeTitle } from '../extension/shared/markdown.js';
 
@@ -157,6 +158,65 @@ test('DOM 兜底：normalizeDomPayload 生成最小 Post', () => {
   assert.equal(post.media[0].url, 'https://pbs.twimg.com/media/DOM?format=jpg&name=orig');
   assert.equal(post.media[0].ext, 'jpg');
   assert.equal(normalizeDomPayload({ id: 'abc', text: 'x' }), null);
+});
+
+test('toOrigUrl / 封面兜底：webp 缩略图归一到 jpg，amplify_video_thumb 有兜底候选', () => {
+  // 新版 X 视频封面：format=webp&name=medium → 换 orig 时同时把 format 归一到 jpg
+  const posterRaw = 'https://pbs.twimg.com/amplify_video_thumb/2135543092078166016/img/mhrHOeFkLLsgFvHC?format=webp&name=medium';
+  assert.equal(toOrigUrl(posterRaw), 'https://pbs.twimg.com/amplify_video_thumb/2135543092078166016/img/mhrHOeFkLLsgFvHC?format=jpg&name=orig');
+
+  const fb = mediaFallbackUrls('https://pbs.twimg.com/amplify_video_thumb/2135543092078166016/img/mhrHOeFkLLsgFvHC?format=webp&name=orig');
+  assert.equal(fb[0], 'https://pbs.twimg.com/amplify_video_thumb/2135543092078166016/img/mhrHOeFkLLsgFvHC?format=jpg&name=orig');
+  assert.ok(fb.includes('https://pbs.twimg.com/amplify_video_thumb/2135543092078166016/img/mhrHOeFkLLsgFvHC?format=jpg&name=large'));
+  assert.ok(fb.includes('https://pbs.twimg.com/amplify_video_thumb/2135543092078166016/img/mhrHOeFkLLsgFvHC?format=jpg&name=medium'));
+  assert.ok(fb.includes('https://pbs.twimg.com/amplify_video_thumb/2135543092078166016/img/mhrHOeFkLLsgFvHC'));
+  assert.ok(fb.includes('https://pbs.twimg.com/amplify_video_thumb/2135543092078166016/img/mhrHOeFkLLsgFvHC.jpg'));
+  assert.ok(!fb.includes('https://pbs.twimg.com/amplify_video_thumb/2135543092078166016/img/mhrHOeFkLLsgFvHC?format=webp&name=orig'));
+
+  // 普通图文原图（jpg+orig）：原地址失败时退到 large 与无参数裸地址
+  assert.deepEqual(mediaFallbackUrls('https://pbs.twimg.com/media/AAA?format=jpg&name=orig'), [
+    'https://pbs.twimg.com/media/AAA?format=jpg&name=large',
+    'https://pbs.twimg.com/media/AAA',
+  ]);
+  // 非 twimg 且无 format 参数：不生成候选
+  assert.deepEqual(mediaFallbackUrls('http://127.0.0.1:8787/media/photo1.png'), []);
+  // 带 format=webp 的任意 URL（测试服务模拟兜底）：先试 format=jpg，再试 large / 裸地址
+  assert.deepEqual(mediaFallbackUrls('http://127.0.0.1:8787/media/poster?format=webp&name=orig'), [
+    'http://127.0.0.1:8787/media/poster?format=jpg&name=orig',
+    'http://127.0.0.1:8787/media/poster?format=jpg&name=large',
+    'http://127.0.0.1:8787/media/poster',
+  ]);
+});
+
+test('DOM 视频封面（webp）：poster 归一为 jpg+orig，退化为封面图时文件名用 .jpg', () => {
+  const dom = {
+    id: '2135543154183111114',
+    handle: 'realxds',
+    author: '真诚小道士',
+    text: '视频封面兜底测试',
+    publishedAt: '2026-12-23T01:08:00.000Z',
+    stats: { likes: 55, retweets: 1, replies: 5, bookmarks: 65, views: 5813 },
+    media: [
+      {
+        kind: 'video',
+        url: null,
+        poster: 'https://pbs.twimg.com/amplify_video_thumb/2135543092078166016/img/mhrHOeFkLLsgFvHC?format=webp&name=medium',
+        alt: '',
+      },
+    ],
+  };
+  const post = normalizeDomPayload(dom, { settings: DEFAULT_SETTINGS });
+  assert.equal(post.media[0].poster, 'https://pbs.twimg.com/amplify_video_thumb/2135543092078166016/img/mhrHOeFkLLsgFvHC?format=jpg&name=orig');
+  const built = buildSaveJob(post, DEFAULT_SETTINGS, { now: NOW });
+  assert.deepEqual(built.job.media.map((m) => m.filename), ['01_dom1_poster.jpg']);
+  assert.ok(built.markdown.includes('![视频封面](附件/01_dom1_poster.jpg)'));
+  assert.ok(built.markdown.includes('[原帖链接](https://x.com/realxds/status/2135543154183111114)'));
+
+  // 未经 toOrigUrl 的 webp URL（例如非 twimg 域名）也统一按 jpg 命名
+  const raw = structuredClone(post);
+  raw.media[0].poster = 'https://pbs.twimg.com/amplify_video_thumb/1/img/X?format=webp&name=orig';
+  const built2 = buildSaveJob(raw, DEFAULT_SETTINGS, { now: NOW });
+  assert.deepEqual(built2.job.media.map((m) => m.filename), ['01_dom1_poster.jpg']);
 });
 
 test('X Article 兜底：normalizeDomPayload 保留 /article/ 链接、type=article 与文章标题', () => {

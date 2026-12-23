@@ -322,6 +322,23 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
+    // 视频封面兜底测试路由：format=webp 返回 404（模拟 amplify_video_thumb 的 webp 没有 orig 尺寸），其余返回 photo2.jpg
+    if (p === '/media/poster') {
+      const fmt = (url.searchParams.get('format') || '').toLowerCase();
+      if (fmt === 'webp') {
+        res.writeHead(404, { ...cors, 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'webp orig not found', path: p }));
+        log(`GET ${p}?format=webp -> 404`);
+        return;
+      }
+      const abs = path.join(MEDIA_DIR, 'photo2.jpg');
+      const size = fs.statSync(abs).size;
+      res.writeHead(200, { ...cors, 'Content-Type': 'image/jpeg', 'Content-Length': String(size) });
+      log(`GET ${p}?format=${fmt || ''} -> 200 (${size} bytes)`);
+      fs.createReadStream(abs).pipe(res);
+      return;
+    }
+
     const hit = FILES.find((f) => f.route === p);
     if (hit) {
       const abs = path.join(MEDIA_DIR, hit.file);

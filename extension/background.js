@@ -573,7 +573,8 @@ async function saveTweetFlow(payload, opts = {}) {
   }
 
   const out = {
-    ok: !!(res && res.ok),
+    // 部分附件失败但 Markdown 已写入：仍视为「部分成功」（ok=true + partial=true），避免页面/弹窗误报「保存失败」
+    ok: !!(res && (res.ok || res.md)),
     partial: !!(res && res.partial),
     mdWritten,
     errorCode: res && res.errorCode ? res.errorCode : null,

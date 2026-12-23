@@ -245,6 +245,88 @@ function articleHtml() {
 </html>`;
 }
 
+function videoPosterHtml() {
+  return `<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8" /><title>Mock X Video Poster Fallback</title></head>
+<body>
+  <article data-testid="tweet" id="vt-ok">
+    <div data-testid="User-Name"><a href="/PosterUser"><span>封面用户</span><span>@PosterUser</span></a></div>
+    <div data-testid="tweetText">视频封面兜底测试</div>
+    <video poster="${BASE}/media/poster?format=webp&name=orig" playsinline></video>
+    <a href="/PosterUser/status/2135543154183111001"><time datetime="2026-12-23T01:08:00.000Z">2026-12-23</time></a>
+    <div role="group" aria-label="tweet actions">
+      <button data-testid="reply" aria-label="5 回复。回复">5</button>
+      <button data-testid="like" aria-label="55 次点赞。点赞">55</button>
+      <button data-testid="bookmark" aria-label="65 次加入书签。加入书签">65</button>
+    </div>
+  </article>
+</body>
+</html>`;
+}
+
+function videoBadPosterHtml() {
+  return `<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8" /><title>Mock X Video Poster Missing</title></head>
+<body>
+  <article data-testid="tweet" id="vt-bad">
+    <div data-testid="User-Name"><a href="/PosterUser"><span>封面用户</span><span>@PosterUser</span></a></div>
+    <div data-testid="tweetText">视频封面全部 404 的部分成功测试</div>
+    <video poster="${BASE}/media/missing-poster?format=webp&name=orig" playsinline></video>
+    <a href="/PosterUser/status/2135543154183111002"><time datetime="2026-12-23T01:08:00.000Z">2026-12-23</time></a>
+    <div role="group" aria-label="tweet actions">
+      <button data-testid="reply" aria-label="5 回复。回复">5</button>
+      <button data-testid="like" aria-label="55 次点赞。点赞">55</button>
+      <button data-testid="bookmark" aria-label="65 次加入书签。加入书签">65</button>
+    </div>
+  </article>
+</body>
+</html>`;
+}
+
+function spaHtml() {
+  return `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>Mock X SPA</title>
+<style>
+  body { margin: 0; padding: 20px; font-family: -apple-system, sans-serif; background: #fff; }
+  article { display: block; border: 1px solid #ddd; border-radius: 12px; padding: 12px; width: 420px; box-sizing: border-box; }
+  #spa-a { height: 180px; }
+  #spa-b { margin-top: 900px; height: 180px; }
+  [data-testid="tweetText"] { white-space: pre-wrap; }
+</style>
+</head>
+<body>
+  <article data-testid="tweet" id="spa-a">
+    <div data-testid="User-Name"><a href="/Spauser"><span>SPA 用户</span><span>@Spauser</span></a></div>
+    <div data-testid="tweetText">第一条推文（先保存这条）</div>
+    <a href="/Spauser/status/7000000000000000001"><time datetime="2026-12-22T08:00:00.000Z">2026-12-22</time></a>
+    <div role="group" aria-label="tweet actions">
+      <button data-testid="reply" aria-label="1 回复。回复">1</button>
+      <button data-testid="retweet" aria-label="2 次转帖。转帖">2</button>
+      <button data-testid="like" aria-label="3 次点赞。点赞">3</button>
+      <button data-testid="bookmark" aria-label="4 次加入书签。加入书签">4</button>
+    </div>
+  </article>
+
+  <article data-testid="tweet" id="spa-b">
+    <div data-testid="User-Name"><a href="/Spauser"><span>SPA 用户</span><span>@Spauser</span></a></div>
+    <div data-testid="tweetText">第二条推文（切换到这条后不应显示已保存）</div>
+    <a href="/Spauser/status/7000000000000000002"><time datetime="2026-12-22T09:00:00.000Z">2026-12-22</time></a>
+    <div role="group" aria-label="tweet actions">
+      <button data-testid="reply" aria-label="5 回复。回复">5</button>
+      <button data-testid="retweet" aria-label="6 次转帖。转帖">6</button>
+      <button data-testid="like" aria-label="7 次点赞。点赞">7</button>
+      <button data-testid="bookmark" aria-label="8 次加入书签。加入书签">8</button>
+    </div>
+  </article>
+</body>
+</html>`;
+}
+
 const serverProc = await startServer();
 console.log(`[verify-m1] 测试媒体服务：${BASE}`);
 
@@ -398,7 +480,7 @@ try {
       contentDiag.methods.group === 2 &&
       contentDiag.methods.climb === 1 &&
       contentDiag.rootMethod === 'testid' &&
-      contentDiag.version === '0.4.0' &&
+      contentDiag.version === '0.4.1' &&
       contentDiag.bridge &&
       contentDiag.bridge.parsed >= 1 &&
       contentDiag.bridge.matched >= 2
@@ -541,8 +623,8 @@ try {
     { dir: popupInfo.dir, perm: popupInfo.perm, authHidden: popupInfo.authHidden, pendingHidden: popupInfo.pendingHidden, status: popupInfo.status, hasPreview: popupInfo.hasPreview, previewLen: popupInfo.preview.length }
   );
   check(
-    '弹窗页：版本号 v0.4.0 + 诊断卡片显示最近上报（注入 3 / 推文 3 / 方式 group+climb）',
-    popupInfo.ver === 'v0.4.0' && /扩展版本/.test(popupInfo.diag) && /注入 3/.test(popupInfo.diag) && /climb/.test(popupInfo.diag) && /TweetDetail/.test(popupInfo.diag) && /最近 GraphQL 响应/.test(popupInfo.diag),
+    '弹窗页：版本号 v0.4.1 + 诊断卡片显示最近上报（注入 3 / 推文 3 / 方式 group+climb）',
+    popupInfo.ver === 'v0.4.1' && /扩展版本/.test(popupInfo.diag) && /注入 3/.test(popupInfo.diag) && /climb/.test(popupInfo.diag) && /TweetDetail/.test(popupInfo.diag) && /最近 GraphQL 响应/.test(popupInfo.diag),
     { ver: popupInfo.ver, diag: popupInfo.diag }
   );
   report.popupDiag = popupInfo.diag;
@@ -899,6 +981,153 @@ try {
   report.markdownPreviewArticle = mdArt;
   await page4.screenshot({ path: path.join(ROOT, 'docs', 'm2-article.png') });
   await page4.close();
+
+  // ---- 12. 视频封面兜底：webp→jpg 回退成功 / 全部 404 时为「部分成功」而非「保存失败」----
+  const openMockPage = async (url, html, logTag) => {
+    const pg = await browser.newPage();
+    pg.on('pageerror', (e) => console.log(`[${logTag} pageerror]`, e.message));
+    await pg.setRequestInterception(true);
+    pg.on('request', (req) => {
+      try {
+        if (req.url() === url) req.respond({ status: 200, contentType: 'text/html; charset=utf-8', body: html });
+        else if (req.url().startsWith(BASE)) req.continue();
+        else req.abort();
+      } catch {
+        /* ignore */
+      }
+    });
+    await pg.goto(url, { waitUntil: 'domcontentloaded', timeout: 15000 });
+    await pg.waitForSelector('[data-xsaver-btn="1"]', { timeout: 8000 });
+    await pg.waitForFunction('!!document.getElementById("xsaver-fab-host")', { timeout: 5000 });
+    return pg;
+  };
+  const readFab = (pg) =>
+    pg.evaluate(() => {
+      const root = document.getElementById('xsaver-fab-host').shadowRoot;
+      const btn = root.querySelector('.fab');
+      const toast = root.querySelector('.toast');
+      return { state: btn.dataset.state, label: btn.textContent, toast: toast.textContent, toastShown: String(toast.className).includes('show') };
+    });
+  const waitLastSave = async (pred, timeoutMs = 20000) => {
+    const t0 = Date.now();
+    let ls = null;
+    while (Date.now() - t0 < timeoutMs) {
+      ls = await optionsPage.evaluate(async () => (await chrome.storage.local.get('lastSave')).lastSave);
+      if (ls && pred(ls)) return ls;
+      await sleep(150);
+    }
+    return ls;
+  };
+
+  const page5 = await openMockPage('https://x.com/PosterUser/status/2135543154183111001', videoPosterHtml(), 'poster-ok');
+  await page5.click('#vt-ok [data-xsaver-btn="1"]');
+  const lastPosterOk = await waitLastSave((ls) => ls.folderName && /PosterUser_2135543154183111001/.test(ls.folderName) && ls.errors && ls.errors.length !== undefined);
+  const treePoster = await snapshot();
+  const posterFilenames = lastPosterOk ? (treePoster.find((e) => e.path === `${lastPosterOk.folderName}/`) ? treePoster.filter((e) => e.kind === 'file' && e.path.startsWith(`${lastPosterOk.folderName}/附件/`)).map((e) => ({ name: e.path.split('/').pop(), size: e.size })) : []) : [];
+  const lastPosterTree = await page5.evaluate(() => {
+    const b = document.querySelector('#vt-ok [data-xsaver-btn="1"]');
+    return { state: b ? b.dataset.state : '', label: b ? b.textContent : '' };
+  });
+  check(
+    '视频封面 webp 原地址 404：自动回退 jpg 成功，封面以 01_dom1_poster.jpg 落盘（180022B）、无错误',
+    !!(lastPosterOk && lastPosterOk.ok === true && lastPosterOk.partial === false && lastPosterOk.mdWritten === true && lastPosterOk.errors.length === 0 &&
+      lastPosterOk.attachments.length === 1 && lastPosterOk.attachments[0].filename === '01_dom1_poster.jpg' && lastPosterOk.attachments[0].bytes === 180022 &&
+      posterFilenames.some((f) => f.name === '01_dom1_poster.jpg' && f.size === 180022) && lastPosterTree.state === 'done'),
+    { lastPosterOk: lastPosterOk && { ok: lastPosterOk.ok, partial: lastPosterOk.partial, errors: lastPosterOk.errors, attachments: lastPosterOk.attachments }, posterFilenames, lastPosterTree }
+  );
+  await page5.close();
+
+  const page6 = await openMockPage('https://x.com/PosterUser/status/2135543154183111002', videoBadPosterHtml(), 'poster-bad');
+  await page6.evaluate(() => document.getElementById('xsaver-fab-host').shadowRoot.querySelector('.fab').click());
+  const lastPosterBad = await waitLastSave((ls) => ls.folderName && /PosterUser_2135543154183111002/.test(ls.folderName) && ls.errors && ls.errors.length !== undefined);
+  let fabBad = await readFab(page6);
+  for (let i = 0; i < 20 && !['partial', 'error'].includes(fabBad.state); i++) {
+    await sleep(150);
+    fabBad = await readFab(page6);
+  }
+  check(
+    '封面所有候选都 404：Markdown 已写入并显示「部分成功 / ⚠ 部分」（不再误报保存失败），lastSave ok=true + partial=true',
+    !!(lastPosterBad && lastPosterBad.ok === true && lastPosterBad.partial === true && lastPosterBad.mdWritten === true &&
+      lastPosterBad.errors.length === 1 && lastPosterBad.errors[0].code === 'HTTP_404' && /_poster\.jpg$/.test(lastPosterBad.errors[0].filename) &&
+      fabBad.state === 'partial' && fabBad.label === '部分成功' && fabBad.toastShown && fabBad.toast.includes('Markdown 已保存') && fabBad.toast.includes('1 个附件失败') && !fabBad.toast.includes('保存失败')),
+    { lastPosterBad: lastPosterBad && { ok: lastPosterBad.ok, partial: lastPosterBad.partial, mdWritten: lastPosterBad.mdWritten, errors: lastPosterBad.errors }, fabBad }
+  );
+  await page6.close();
+
+  // ---- 13. 换推文后状态不能带到新推文：SPA 路由切换 / React 复用 DOM / 时间线滚动目标变化 ----
+  const page7 = await openMockPage('https://x.com/Spauser', spaHtml(), 'spa');
+  const readButtons = (pg) =>
+    pg.evaluate(() => {
+      const info = (sel) => {
+        const b = document.querySelector(`${sel} [data-xsaver-btn="1"]`);
+        return b ? { state: b.dataset.state, label: b.textContent } : null;
+      };
+      return { a: info('#spa-a'), b: info('#spa-b') };
+    });
+  await page7.click('#spa-a [data-xsaver-btn="1"]');
+  const lastSpaA = await waitLastSave((ls) => ls.folderName && /Spauser_7000000000000000001/.test(ls.folderName) && ls.errors && ls.errors.length !== undefined);
+  let fabSpaA = await readFab(page7);
+  for (let i = 0; i < 20 && fabSpaA.state !== 'done'; i++) {
+    await sleep(150);
+    fabSpaA = await readFab(page7);
+  }
+  const btnsSpaA = await readButtons(page7);
+  check(
+    '保存第一条推文后：该推文按钮与悬浮按钮显示已保存，另一条推文仍为「存 MD」',
+    !!(lastSpaA && lastSpaA.ok === true && btnsSpaA.a && btnsSpaA.a.state === 'done' && btnsSpaA.a.label.includes('已存') &&
+      btnsSpaA.b && btnsSpaA.b.state === 'idle' && btnsSpaA.b.label === '存 MD' &&
+      fabSpaA.state === 'done' && fabSpaA.label.includes('已保存') && fabSpaA.toastShown),
+    { btnsSpaA, fabSpaA }
+  );
+
+  // SPA 路由切换到另一条推文（pushState，不刷新页面）
+  await page7.evaluate(() => history.pushState({}, '', '/Spauser/status/7000000000000000002'));
+  await sleep(2600);
+  const fabSpaNav = await readFab(page7);
+  check(
+    'SPA 切换到另一条推文后：悬浮按钮回到「保存为 Markdown」、旧气泡收起（不再显示已保存）',
+    fabSpaNav.state === 'idle' && fabSpaNav.label === '保存为 Markdown' && !fabSpaNav.toastShown,
+    fabSpaNav
+  );
+
+  // React 复用原 DOM 容器换成了另一条推文：旧「✓ 已存」按钮要重置
+  await page7.evaluate(() => {
+    const a = document.querySelector('#spa-a');
+    const link = a.querySelector('a[href*="/status/"]');
+    if (link) link.setAttribute('href', '/Spauser/status/7000000000000000003');
+    const text = a.querySelector('[data-testid="tweetText"]');
+    if (text) text.textContent = '复用容器里的另一条推文';
+  });
+  await sleep(2600);
+  const btnsAfterReuse = await readButtons(page7);
+  check(
+    'React 复用 DOM 换成另一条推文后：旧推文的「✓ 已存」按钮重置为「存 MD」',
+    btnsAfterReuse.a && btnsAfterReuse.a.state === 'idle' && btnsAfterReuse.a.label === '存 MD',
+    btnsAfterReuse
+  );
+
+  // 时间线滚动：回到时间线地址（无单条推文 ID）、保存第二条推文后滚回第一条，悬浮按钮不应继续显示第二条的「已保存」
+  await page7.evaluate(() => history.pushState({}, '', '/Spauser'));
+  await sleep(1500);
+  await page7.evaluate(() => document.querySelector('#spa-b').scrollIntoView({ block: 'center' }));
+  await sleep(300);
+  await page7.click('#spa-b [data-xsaver-btn="1"]');
+  const lastSpaB = await waitLastSave((ls) => ls.folderName && /Spauser_7000000000000000002/.test(ls.folderName) && ls.errors && ls.errors.length !== undefined);
+  let fabSpaB = await readFab(page7);
+  for (let i = 0; i < 20 && fabSpaB.state !== 'done'; i++) {
+    await sleep(150);
+    fabSpaB = await readFab(page7);
+  }
+  await page7.evaluate(() => window.scrollTo(0, 0));
+  await sleep(2400);
+  const fabSpaBack = await readFab(page7);
+  check(
+    '时间线滚动到另一条推文后：悬浮按钮重置为「保存为 Markdown」，不残留上一条的已保存状态',
+    !!(lastSpaB && lastSpaB.ok === true && lastSpaB.folderName.includes('Spauser_7000000000000000002') &&
+      fabSpaB.state === 'done' && fabSpaBack.state === 'idle' && fabSpaBack.label === '保存为 Markdown' && !fabSpaBack.toastShown),
+    { fabSpaB, fabSpaBack, folderB: lastSpaB && lastSpaB.folderName }
+  );
+  await page7.close();
 
   report.checks = checks;
   report.passed = checks.filter((c) => c.pass).length;

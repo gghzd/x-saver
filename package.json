@@ -1,7 +1,7 @@
 {
   "name": "x-saver",
   "private": true,
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "把 X（Twitter）的推文、长文与 X Article 一键保存为本地 Markdown（正文 + 图片 / 视频附件），并同步记录到飞书多维表格的 Chrome / Edge 扩展",
   "type": "module",
   "license": "MIT",
