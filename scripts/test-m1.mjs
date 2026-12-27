@@ -552,6 +552,145 @@ test('重复附件名去重；无附件的纯文本推文不生成附件引用',
   assert.ok(!builtText.markdown.includes('附件/'));
 });
 
+test('X Article 真实结构：media_info.original_img_url + camelCase mediaItems → 图片/视频不丢失', () => {
+  const artRes = {
+    rest_id: '9100',
+    title: '带图长文',
+    media_entities: [
+      {
+        media_id: '5001',
+        media_info: {
+          __typename: 'ApiImage',
+          original_img_url: 'https://pbs.twimg.com/media/PIC1?format=jpg&name=large',
+          original_img_width: 1200,
+          original_img_height: 800,
+        },
+      },
+      {
+        media_id: '5002',
+        media_info: {
+          __typename: 'ApiImage',
+          original_img_url: 'https://pbs.twimg.com/media/PIC2?format=png&name=small',
+        },
+      },
+      {
+        media_id: '5003',
+        media_info: {
+          __typename: 'ApiVideo',
+          preview_image: { original_img_url: 'https://pbs.twimg.com/amplify_video_thumb/VID1/img/thumb?format=webp&name=medium' },
+          variants: [
+            { content_type: 'application/x-mpegURL', url: 'https://video.twimg.com/pl.m3u8' },
+            { content_type: 'video/mp4', bit_rate: 832000, url: 'https://video.twimg.com/low.mp4' },
+            { content_type: 'video/mp4', bit_rate: 2176000, url: 'https://video.twimg.com/high.mp4' },
+          ],
+        },
+      },
+    ],
+    content_state: {
+      blocks: [
+        { key: 'b1', type: 'unstyled', text: '第一段文字', inline_style_ranges: [], entity_ranges: [] },
+        { key: 'b2', type: 'atomic', text: ' ', entity_ranges: [{ key: 0, offset: 0, length: 1 }], inline_style_ranges: [] },
+        { key: 'b3', type: 'unstyled', text: '第二段文字', entity_ranges: [], inline_style_ranges: [] },
+        { key: 'b4', type: 'atomic', text: ' ', entity_ranges: [{ key: 1, offset: 0, length: 1 }], inline_style_ranges: [] },
+        { key: 'b5', type: 'atomic', text: ' ', entity_ranges: [{ key: 2, offset: 0, length: 1 }], inline_style_ranges: [] },
+      ],
+      entity_map: [
+        { key: 0, value: { type: 'MEDIA', data: { caption: '第一张图', mediaItems: [{ mediaId: '5001' }] } } },
+        { key: 1, value: { type: 'MEDIA', data: { mediaItems: [{ media_id: '5002' }] } } },
+        { key: 2, value: { type: 'MEDIA', data: { entity_key: '5003', media_items: [{ media_id: '5003' }] } } },
+      ],
+    },
+  };
+  const details = articleDetailsFromEntity(artRes, { settings: DEFAULT_SETTINGS });
+  assert.equal(details.complete, true);
+  assert.equal(details.media.length, 3);
+  assert.equal(details.media[0].kind, 'photo');
+  assert.equal(details.media[0].url, 'https://pbs.twimg.com/media/PIC1?format=jpg&name=orig');
+  assert.equal(details.media[0].alt, '第一张图');
+  assert.equal(details.media[1].url, 'https://pbs.twimg.com/media/PIC2?format=png&name=orig');
+  const video = details.media[2];
+  assert.equal(video.kind, 'video');
+  assert.equal(video.url, 'https://video.twimg.com/high.mp4');
+  assert.equal(video.poster, 'https://pbs.twimg.com/amplify_video_thumb/VID1/img/thumb?format=jpg&name=orig');
+  assert.ok(!details.text.includes('![](http'), details.text);
+
+  // 生成 Markdown 时图片全部进入附件清单并落盘为 ![](附件/...)
+  const tweet = {
+    rest_id: '2136794692255703401',
+    core: { user_results: { result: { core: { screen_name: 'renagonzaga', name: '生于Ai' } } } },
+    legacy: { full_text: '', created_at: 'Sat Dec 26 12:02:09 +0000 2026' },
+    article: { article_results: { result: artRes } },
+  };
+  const post = normalizeGraphqlTweet(tweet, { settings: DEFAULT_SETTINGS });
+  assert.equal(post.media.length, 3);
+  const built = buildSaveJob(post, DEFAULT_SETTINGS, { now: NOW });
+  assert.equal(built.job.media.length, 3);
+  assert.ok(built.job.media[0].filename.endsWith('.jpg'));
+  assert.ok(built.markdown.includes('](附件/'), built.markdown.slice(-400));
+
+  // 块里引用缺失/字段再改版时，media_entities 的图片仍全部保留（兜底）
+  const loose = { ...artRes, content_state: { blocks: [{ key: 'x', type: 'unstyled', text: '正文', entity_ranges: [] }], entity_map: [] } };
+  const looseDetails = articleDetailsFromEntity(loose, { settings: DEFAULT_SETTINGS });
+  assert.equal(looseDetails.media.length, 3);
+
+  // 只有 plain_text 时也从 media_entities 取图
+  const plain = { rest_id: '9101', title: '只有纯文本', plain_text: '正文', media_entities: artRes.media_entities };
+  assert.equal(articleDetailsFromEntity(plain, { settings: DEFAULT_SETTINGS }).media.length, 3);
+});
+
+test('mergePostSources：文章 media_entities 图片 + DOM 图片合并去重', () => {
+  const gqlPost = {
+    id: '2136794692255703402',
+    url: 'https://x.com/renagonzaga/status/2136794692255703402',
+    handle: 'renagonzaga',
+    author: '生于Ai',
+    type: 'article',
+    text: '摘要',
+    articleTitle: '标题',
+    articlePreviewOnly: true,
+    stats: { likes: 1, retweets: 0, replies: 0, bookmarks: 0, views: 0 },
+    media: [],
+    source: 'graphql',
+  };
+  const artRes = {
+    rest_id: '9102',
+    title: '标题',
+    media_entities: [
+      { media_id: '6001', media_info: { original_img_url: 'https://pbs.twimg.com/media/A?format=jpg&name=large' } },
+      { media_id: '6002', media_info: { original_img_url: 'https://pbs.twimg.com/media/B?format=jpg&name=large' } },
+    ],
+    content_state: {
+      blocks: [
+        { key: 'p', type: 'unstyled', text: '全文第一段', entity_ranges: [] },
+        { key: 'a', type: 'atomic', text: ' ', entity_ranges: [{ key: 0, offset: 0, length: 1 }] },
+      ],
+      entity_map: [{ key: 0, value: { type: 'MEDIA', data: { media_items: [{ media_id: '6001' }] } } }],
+    },
+  };
+  const domPost = normalizeDomPayload(
+    {
+      id: '2136794692255703402',
+      url: 'https://x.com/renagonzaga/status/2136794692255703402',
+      handle: 'renagonzaga',
+      author: '生于Ai',
+      articleTitle: '标题',
+      type: 'article',
+      text: '全文第一段',
+      media: [
+        { kind: 'photo', url: 'https://pbs.twimg.com/media/A?format=jpg&name=orig', alt: '' },
+        { kind: 'photo', url: 'https://pbs.twimg.com/media/C?format=jpg&name=orig', alt: '' },
+      ],
+    },
+    { settings: DEFAULT_SETTINGS }
+  );
+  const merged = mergePostSources({ graphqlPost: gqlPost, domPost, articleResult: artRes, settings: DEFAULT_SETTINGS });
+  // A 在文章与 DOM 中重复，只保留一次；B 来自文章；C 来自 DOM 兜底
+  assert.deepEqual(
+    merged.media.map((m) => m.url.split('?')[0]),
+    ['https://pbs.twimg.com/media/A', 'https://pbs.twimg.com/media/B', 'https://pbs.twimg.com/media/C']
+  );
+});
+
 console.log(`\n结果：${passed}/${passed + failed} 通过`);
 if (failed) {
   console.log('失败项：');

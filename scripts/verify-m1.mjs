@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const EXT = path.join(ROOT, 'extension');
+const EXT_VERSION = JSON.parse(fs.readFileSync(path.join(EXT, 'manifest.json'), 'utf8')).version;
 const args = process.argv.slice(2);
 const HEADED = args.includes('--headed');
 const PORT = Number(args[args.indexOf('--port') + 1]) || 8791;
@@ -567,7 +568,7 @@ try {
       contentDiag.methods.group === 2 &&
       contentDiag.methods.climb === 1 &&
       contentDiag.rootMethod === 'testid' &&
-      contentDiag.version === '0.4.2' &&
+      contentDiag.version === EXT_VERSION &&
       contentDiag.bridge &&
       contentDiag.bridge.parsed >= 1 &&
       contentDiag.bridge.matched >= 2
@@ -712,8 +713,8 @@ try {
     { dir: popupInfo.dir, perm: popupInfo.perm, authHidden: popupInfo.authHidden, pendingHidden: popupInfo.pendingHidden, status: popupInfo.status, hasPreview: popupInfo.hasPreview, previewLen: popupInfo.preview.length }
   );
   check(
-    '弹窗页：版本号 v0.4.2 + 诊断卡片显示最近上报（注入 3 / 推文 3 / 方式 group+climb）',
-    popupInfo.ver === 'v0.4.2' && /扩展版本/.test(popupInfo.diag) && /注入 3/.test(popupInfo.diag) && /climb/.test(popupInfo.diag) && /TweetDetail/.test(popupInfo.diag) && /最近 GraphQL 响应/.test(popupInfo.diag),
+    `弹窗页：版本号 v${EXT_VERSION} + 诊断卡片显示最近上报（注入 3 / 推文 3 / 方式 group+climb）`,
+    popupInfo.ver === `v${EXT_VERSION}` && /扩展版本/.test(popupInfo.diag) && /注入 3/.test(popupInfo.diag) && /climb/.test(popupInfo.diag) && /TweetDetail/.test(popupInfo.diag) && /最近 GraphQL 响应/.test(popupInfo.diag),
     { ver: popupInfo.ver, diag: popupInfo.diag }
   );
   report.popupDiag = popupInfo.diag;

@@ -1,5 +1,14 @@
 # 更新日志
 
+## v0.4.3 — 2026-12-27
+
+- **修复 X Article 正文图片一张都没保存**：文章 `media_entities` 的实际结构是 `{ media_id, media_info: { original_img_url, preview_image, variants } }`，旧代码只认推文媒体的 `type + media_url_https`，导致 `content_state` 里的图片块全部解析为空。现在：
+  - 同时兼容 Article 新结构（`media_info.original_img_url` / 预览图 / `variants` 视频）与推文旧结构；`entity_map` 的 `media_items`、`mediaItems`、`mediaId`、`media_id` 都能匹配，图片 caption 写入 alt
+  - `content_state` 块里没引用到（或字段名再变化）的 `media_entities` 图片自动兜底保留；只有 `plain_text` 的文章也会从 `media_entities` 取图
+  - 修复「拦截到完整 ArticleEntity 后又被 DOM 全文分支覆盖」的问题：优先保留 `content_state` 全文与图片，并合并 DOM 提取的图片、按 URL 去重（`graphql+dom` 也合并两侧媒体）
+  - DOM 兜底提取文章图片时优先取真实 http(s) 地址（`src` / `data-src` / `srcset` / `<picture><source>` / `background-image`），避免懒加载占位 `data:` 图导致漏图
+- 自动化：`test:m1` 25/25（新增真实 Article 媒体结构解析、来源合并去重 2 项）、`verify:m1` 40/40、`test:m3` 43/43
+
 ## v0.4.2 — 2026-12-27
 
 - **修复 X Article 只保存了第一段摘要**：发布在 `/status/<id>` 下的 X Article，推文 GraphQL 里 `article_results.result` 只有 `title` + `preview_text`（第一段摘要），完整正文没有拿到。现在：

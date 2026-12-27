@@ -819,13 +819,51 @@
       seen.add(clean);
       out.push({ kind: 'photo', url: clean, alt: alt || '' });
     };
+    // 优先取真实 http(s) 图片地址：X 的懒加载 img 常把 src 写成 data: 占位图，真实地址在 srcset / data-src / <picture><source> 里
+    const pickHttpMedia = (raw) => {
+      for (const part of String(raw || '').split(',')) {
+        const u = part.trim().split(/\s+/)[0];
+        if (/^https?:\/\//i.test(u) && /\/media\//i.test(u)) return u;
+      }
+      return '';
+    };
+    const bgRe = /url\(["']?(https?:\/\/[^"')]+\/media\/[^"')]+)["']?\)/i;
     for (const img of root.querySelectorAll('img')) {
       if (img.closest('[data-xsaver-wrap]')) continue;
-      const src = img.currentSrc || img.getAttribute('src') || img.src || '';
-      const srcset = img.getAttribute('srcset') || '';
-      if (!/\/media\//i.test(src) && !/\/media\//i.test(srcset)) continue;
-      const firstSrc = src || srcset.split(',')[0].trim().split(' ')[0];
-      pushPhoto(firstSrc, img.getAttribute('alt') || '');
+      let best = '';
+      for (const raw of [img.currentSrc || '', img.getAttribute('src') || '', img.getAttribute('data-src') || '', img.getAttribute('data-original') || '']) {
+        if (/^https?:\/\//i.test(raw) && /\/media\//i.test(raw)) {
+          best = raw;
+          break;
+        }
+      }
+      if (!best) best = pickHttpMedia(img.getAttribute('srcset') || '');
+      if (!best) {
+        const pic = img.closest('picture');
+        const sources = pic ? [...pic.querySelectorAll('source[srcset]')] : [];
+        for (const s of sources) {
+          best = pickHttpMedia(s.getAttribute('srcset') || '');
+          if (best) break;
+        }
+      }
+      if (!best) {
+        const holders = [img, img.parentElement].filter(Boolean);
+        for (const h of holders) {
+          const m = String(h.getAttribute('style') || '').match(bgRe);
+          if (m) {
+            best = m[1];
+            break;
+          }
+        }
+      }
+      if (!best) continue;
+      pushPhoto(best, img.getAttribute('alt') || '');
+    }
+    // 少数版式把正文图片画在 div 的 background-image 上
+    for (const el of root.querySelectorAll('[style*="url("]')) {
+      if (el.closest('[data-xsaver-wrap]')) continue;
+      const m = String(el.getAttribute('style') || '').match(bgRe);
+      if (m) pushPhoto(m[1], el.getAttribute('aria-label') || '');
     }
     for (const v of root.querySelectorAll('video')) {
       if (v.closest('[data-xsaver-wrap]')) continue;

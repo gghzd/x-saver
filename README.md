@@ -3,7 +3,7 @@
 ![X Saver](docs/banner.svg)
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.4.2-1d9bf0?style=flat-square" />
+  <img alt="version" src="https://img.shields.io/badge/version-0.4.3-1d9bf0?style=flat-square" />
   <img alt="license" src="https://img.shields.io/badge/license-MIT-00ba7c?style=flat-square" />
   <img alt="manifest" src="https://img.shields.io/badge/Manifest-V3-0f172a?style=flat-square" />
   <img alt="chrome" src="https://img.shields.io/badge/Chrome%20%2F%20Edge-%E2%89%A5120-4285F4?style=flat-square" />
@@ -205,7 +205,7 @@ type: "tweet"
 npm install
 
 # 纯 Node 单元测试（不需要浏览器）
-npm run test:m1       # 归一化 / Markdown / 模板 / 开关 / Article，23 项
+npm run test:m1       # 归一化 / Markdown / 模板 / 开关 / Article，25 项
 npm run test:m3       # 飞书同步：字段映射 / token / 去重 / 错误分类 / 权限报错 / 连接测试，43 项
 npm test              # 以上两个一起跑
 
@@ -235,7 +235,7 @@ npm run verify:m3     # M3+M4：设置页自动保存 / 预览 / 重置 + Mock �
 
 ## 版本记录
 
-见 [CHANGELOG.md](CHANGELOG.md)。当前版本 **v0.4.2**（2026-12-27）：修复 `/status/<id>` 形式发布的 X Article 只保存了摘要第一段的问题（解析 Article `content_state` 并合并页面文章正文）；v0.4.1 修复视频封面 404 与换推文状态残留。
+见 [CHANGELOG.md](CHANGELOG.md)。当前版本 **v0.4.3**（2026-12-27）：修复 X Article 正文图片全部没保存的问题（适配 `media_entities[].media_info.original_img_url` 新结构，支持图片/视频与 alt 文案，并补上 DOM 懒加载图片提取与来源合并去重）；v0.4.2 修复 `/status/<id>` 形式发布的 X Article 只保存了摘要第一段的问题。
 
 ## 关注「刚刚好知道」
 

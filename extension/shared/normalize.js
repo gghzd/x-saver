@@ -286,25 +286,88 @@ function parseContentState(raw) {
   return { blocks, entities };
 }
 
+// X Article 的 media_entities 与推文媒体结构不同：
+// { media_id, media_info: { original_img_url, preview_image.original_img_url, variants: [{ content_type, url, bit_rate }] } }
+// 兼容推文风格（type + media_url_https）与 Article 风格两种字段。
+function normalizeArticleMediaEntity(m, i, settings) {
+  const info = m.media_info || m.mediaInfo || null;
+  const key = cleanKey(m.media_key || m.id_str || m.media_id || m.mediaId || `art${i + 1}`);
+  const idStr = String(m.media_id ?? m.mediaId ?? m.id_str ?? m.id ?? `art${i + 1}`);
+  if (!info || typeof info !== 'object') return null;
+  const original = String(info.original_img_url || info.originalImgUrl || '');
+  const preview = String(
+    (info.preview_image && (info.preview_image.original_img_url || info.preview_image.originalImgUrl)) ||
+      (info.previewImage && (info.previewImage.original_img_url || info.previewImage.originalImgUrl)) ||
+      ''
+  );
+  const variants = Array.isArray(info.variants) ? info.variants : [];
+  const videoVariants = variants
+    .filter((v) => v && typeof v.url === 'string' && /^video\//i.test(String(v.content_type || v.contentType || '')))
+    .sort((a, b) => (Number(b.bit_rate ?? b.bitRate ?? 0) || 0) - (Number(a.bit_rate ?? a.bitRate ?? 0) || 0));
+  const alt = String(m.ext_alt_text || m.extAltText || m.alt || '').trim();
+  if (videoVariants.length) {
+    const best = videoVariants[0];
+    const poster = toOrigUrl(preview || original || '');
+    const isGif =
+      /gif/i.test(String(info.__typename || m.__typename || m.type || '')) || /\.gif(\?|$)/i.test(original || poster);
+    return {
+      idStr,
+      item: {
+        kind: isGif ? 'gif' : 'video',
+        key,
+        url: best.url || null,
+        poster: poster || null,
+        alt,
+        width: best.width ?? null,
+        height: best.height ?? null,
+        bitrate: best.bit_rate ?? best.bitRate ?? null,
+        ext: 'mp4',
+        durationMs: info.duration_millis ?? info.durationMs ?? null,
+        missingVariant: !best.url,
+      },
+    };
+  }
+  const imageVariant = variants.find((v) => v && typeof v.url === 'string' && /^image\//i.test(String(v.content_type || v.contentType || '')));
+  const url = toOrigUrl(original || preview || (imageVariant && imageVariant.url) || '');
+  if (!url) return null;
+  return {
+    idStr,
+    item: {
+      kind: 'photo',
+      key,
+      url,
+      alt,
+      width: info.original_img_width ?? info.originalImgWidth ?? null,
+      height: info.original_img_height ?? info.originalImgHeight ?? null,
+      ext: extFromUrl(url, 'jpg'),
+    },
+  };
+}
+
 function articleMediaBag(articleRes, settings) {
   const raw = articleRes.media_entities || articleRes.mediaEntities || [];
   const arr = Array.isArray(raw) ? raw : raw && typeof raw === 'object' ? Object.values(raw) : [];
-  const prepared = arr
-    .map((m, i) => {
-      if (!m || typeof m !== 'object') return null;
-      const type = m.type || (m.media_url_https || m.media_url ? 'photo' : '');
-      if (!type) return null;
-      const idStr = m.id_str || (m.media_id != null ? String(m.media_id) : m.media_key || `art${i + 1}`);
-      return { ...m, type, id_str: String(idStr) };
-    })
-    .filter(Boolean);
-  const list = normalizeMediaList(prepared, settings || {});
+  const list = [];
   const byId = new Map();
-  for (let i = 0; i < list.length; i++) {
-    const rawId = prepared[i] && (prepared[i].media_id != null ? String(prepared[i].media_id) : prepared[i].id_str);
-    if (rawId) byId.set(rawId, list[i]);
-    if (prepared[i] && prepared[i].id_str) byId.set(String(prepared[i].id_str), list[i]);
-  }
+  const indexItem = (m, item, idStr) => {
+    if (!item) return;
+    list.push(item);
+    const keys = [idStr, m.media_id, m.mediaId, m.id_str, m.id, m.media_key, m.mediaKey, m.entity_key, m.entityKey];
+    for (const k of keys) if (k != null && String(k)) byId.set(String(k), item);
+  };
+  arr.forEach((m, i) => {
+    if (!m || typeof m !== 'object') return;
+    if (m.media_info || m.mediaInfo) {
+      const norm = normalizeArticleMediaEntity(m, i, settings || {});
+      if (norm) indexItem(m, norm.item, norm.idStr);
+      return;
+    }
+    const type = m.type || (m.media_url_https || m.media_url ? 'photo' : '');
+    if (!type) return;
+    const idStr = String(m.id_str || m.media_id || m.mediaId || m.media_key || `art${i + 1}`);
+    const normList = normalizeMediaList([{ ...m, type, id_str: idStr }], settings || {});
+    if (normList.length) indexItem(m, normList[0], idStr);
+  });
   return { list, byId };
 }
 
@@ -370,8 +433,14 @@ function contentStateToMarkdown(articleRes, settings) {
   const mediaBag = articleMediaBag(articleRes, settings);
   const blocks = [];
   const media = [];
-  const addMedia = (m) => {
-    if (m && !media.some((x) => x.key === m.key)) media.push({ ...m });
+  const addMedia = (m, alt = '') => {
+    if (!m) return;
+    const existed = media.find((x) => x.key === m.key || (x.url && m.url && x.url === m.url));
+    if (existed) {
+      if (!existed.alt && alt) existed.alt = alt;
+      return;
+    }
+    media.push({ ...m, alt: m.alt || alt || '' });
   };
   let lastWasList = false;
   const pushBlock = (line, isList = false) => {
@@ -393,14 +462,32 @@ function contentStateToMarkdown(articleRes, settings) {
         if (!ent) continue;
         const etype = String(ent.type || '').toUpperCase();
         const data = ent.data || {};
-        if (etype === 'MEDIA') {
-          const items = Array.isArray(data.media_items) ? data.media_items : [];
-          const ids = items.map((it) => String((it && (it.media_id ?? it.mediaId)) ?? '')).filter(Boolean);
-          if (!ids.length && data.media_id != null) ids.push(String(data.media_id));
-          if (!ids.length && data.entity_key) {
-            for (const [mid, m] of mediaBag.byId) if (String(mid) === String(data.entity_key)) ids.push(mid);
+        if (etype === 'MEDIA' || etype === 'IMAGE') {
+          const caption = String(data.caption || '').trim();
+          const items = Array.isArray(data.media_items)
+            ? data.media_items
+            : Array.isArray(data.mediaItems)
+              ? data.mediaItems
+              : [];
+          const ids = items
+            .map((it) => String((it && (it.media_id ?? it.mediaId ?? it.id_str ?? it.id)) ?? ''))
+            .filter(Boolean);
+          if (!ids.length) {
+            const single = data.media_id ?? data.mediaId ?? data.id_str ?? data.id;
+            if (single != null && String(single)) ids.push(String(single));
           }
-          for (const id of ids) addMedia(mediaBag.byId.get(id));
+          if (!ids.length && (data.entity_key || data.entityKey)) {
+            const ek = String(data.entity_key || data.entityKey);
+            const hit = mediaBag.byId.get(ek);
+            if (hit) addMedia(hit, caption);
+          }
+          for (const id of ids) addMedia(mediaBag.byId.get(id), caption);
+          // 兜底：entity 里直接带图片地址（部分版本 IMAGE entity 不走 media_items）
+          const direct = String(data.url || data.src || data.image_url || data.imageUrl || '').trim();
+          if (direct && /^https?:\/\//i.test(direct)) {
+            const url = toOrigUrl(direct);
+            addMedia({ kind: 'photo', key: cleanKey(`art_${r && r.key != null ? r.key : 'img'}`), url, alt: caption, ext: extFromUrl(url, 'jpg') }, caption);
+          }
           handled = true;
         } else if (etype === 'DIVIDER') {
           pushBlock('---');
@@ -438,6 +525,8 @@ function contentStateToMarkdown(articleRes, settings) {
     }
     pushBlock(mdText);
   }
+  // media_entities 里属于文章正文的媒体若没有被 atomic 块引用到（字段名随 X 改版变化），也一并保留，避免丢图
+  for (const m of mediaBag.list) addMedia(m);
   const text = blocks.join('\n\n').trim();
   return text || media.length ? { text, media } : null;
 }
@@ -475,8 +564,32 @@ export function articleDetailsFromEntity(articleRes, options = {}) {
     }
   }
   if (!text && !title) return null;
+  // 没有 content_state 解析出正文（如只有 plain_text）时，也从 media_entities 补齐图片
+  if (!media.length) media = articleMediaBag(articleRes, options.settings || {}).list;
   const complete = bodyFrom === 'content_state' || bodyFrom === 'plain_text';
   return { articleId, title, text, media, bodyFrom, complete };
+}
+
+function mediaDedupeKey(m) {
+  if (!m) return '';
+  const raw = String(m.url || m.poster || '').trim();
+  if (raw) return raw.split('?')[0].replace(/^http:\/\//i, 'https://');
+  return `key:${String(m.key || '')}|${String(m.kind || '')}`;
+}
+
+function mergeMediaLists(...lists) {
+  const out = [];
+  const seen = new Set();
+  for (const list of lists) {
+    for (const m of Array.isArray(list) ? list : []) {
+      if (!m) continue;
+      const k = mediaDedupeKey(m);
+      if (k && seen.has(k)) continue;
+      if (k) seen.add(k);
+      out.push({ ...m });
+    }
+  }
+  return out;
 }
 
 function statsTotal(stats) {
@@ -490,6 +603,7 @@ export function mergePostSources({ graphqlPost = null, domPost = null, articleRe
   let post = graphqlPost || domPost || null;
   if (!post) return null;
   const fromGqlOnly = !!(graphqlPost && post === graphqlPost);
+  let articleApplied = false;
 
   if (articleResult) {
     const details = articleDetailsFromEntity(articleResult, { settings });
@@ -499,16 +613,18 @@ export function mergePostSources({ graphqlPost = null, domPost = null, articleRe
         type: 'article',
         articleTitle: details.title || post.articleTitle || '',
         text: details.text || post.text,
-        media: details.media.length ? details.media : post.media,
+        // 文章 media_entities 的图片优先，再合并页面 DOM 提取的图片（防止接口字段变化时丢图）
+        media: mergeMediaLists(details.media, domPost && domPost.media, post.media),
         ...(details.articleId ? { articleId: details.articleId } : {}),
         articlePreviewOnly: false,
       };
       if (fromGqlOnly && !graphqlPost.articleTitle && details.title) post.articleTitle = details.title;
+      articleApplied = true;
     }
   }
 
   // GraphQL 只有文章摘要，页面 DOM 拿到了完整文章正文 → 用 DOM 正文/媒体补齐，保留 GraphQL 的统计与时间
-  if (fromGqlOnly && graphqlPost.articlePreviewOnly && domPost && domPost.type === 'article' && domPost.text && domPost.text.trim()) {
+  if (!articleApplied && fromGqlOnly && graphqlPost.articlePreviewOnly && domPost && domPost.type === 'article' && domPost.text && domPost.text.trim()) {
     const gqlLen = String(graphqlPost.text || '').trim().length;
     const domLen = String(domPost.text || '').trim().length;
     if (domLen > gqlLen) {
@@ -517,7 +633,7 @@ export function mergePostSources({ graphqlPost = null, domPost = null, articleRe
         type: 'article',
         articleTitle: graphqlPost.articleTitle || domPost.articleTitle || '',
         text: domPost.text,
-        media: domPost.media && domPost.media.length ? domPost.media : graphqlPost.media,
+        media: mergeMediaLists(domPost.media, graphqlPost.media),
         stats: statsTotal(graphqlPost.stats) > 0 || statsTotal(domPost.stats) === 0 ? graphqlPost.stats : domPost.stats,
         publishedAt: graphqlPost.publishedAt || domPost.publishedAt || null,
         author: graphqlPost.author && graphqlPost.author !== '未知作者' ? graphqlPost.author : domPost.author || graphqlPost.author,
