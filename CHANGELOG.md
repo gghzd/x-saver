@@ -1,5 +1,13 @@
 # 更新日志
 
+## v0.4.2 — 2026-12-27
+
+- **修复 X Article 只保存了第一段摘要**：发布在 `/status/<id>` 下的 X Article，推文 GraphQL 里 `article_results.result` 只有 `title` + `preview_text`（第一段摘要），完整正文没有拿到。现在：
+  - 识别挂在 `/status/<id>` 下的文章阅读区（`twitterArticleReadView` / `twitter-article-title` / `longform-*`），按 Article 方式保存，并把 GraphQL 的统计、发布时间与 DOM 的完整正文合并（`source: "graphql+dom"`）
+  - 解析 Article 的 `content_state`（Draft.js blocks + entity_map）为 Markdown（标题、段落、粗体/斜体/删除线/行内代码、链接、列表、引用、代码块、图片/分隔线/内嵌 Markdown），拦截桥也会捕获带完整正文的 `ArticleEntity` GraphQL 响应
+  - 只能拿到摘要时不再假装成功：保存结果带 `warnings`，页面气泡提示「仅获取到文章摘要…」
+- 自动化：`test:m1` 23/23（新增 preview-only 标记、content_state 转 Markdown、来源合并 3 项）、`verify:m1` 35/35（新增 `/status/` 下 Article 全文保存 4 项）
+
 ## v0.4.1 — 2026-12-23
 
 - **修复视频封面 404 导致保存被标成失败**：新版 X 的视频封面为 `amplify_video_thumb/...?format=webp&name=medium`，此前统一换成 `name=orig` 后 webp 没有该尺寸会 404。现在：`toOrigUrl` / DOM 提取把封面 `format=webp` 归一到 `jpg`；下载遇到 403/404 时按 `format=jpg` → `name=orig/large/medium` → 裸路径 / `.jpg` 依次回退（`mediaFallbackUrls`）；封面文件名统一用 `.jpg`

@@ -229,6 +229,306 @@ export function expandText(raw, urls, media) {
     .trim();
 }
 
+// ---------- X Article（长文）：content_state（Draft.js blocks）/ plain_text / preview_text ----------
+// 真实 X 的推文内嵌 Article 平时只带标题 + preview_text（摘要）；完整正文要么在
+// article_results.result.content_state 里，要么在文章阅读页的 DOM / ArticleEntity 响应里。
+
+function getArticleResultFromTweet(t) {
+  if (!t || typeof t !== 'object') return null;
+  const cands = [
+    t.article && t.article.article_results && t.article.article_results.result,
+    t.legacy && t.legacy.article && t.legacy.article.article_results && t.legacy.article.article_results.result,
+    t.article_results && t.article_results.result,
+    t.article_result,
+  ];
+  for (const c of cands) {
+    if (c && typeof c === 'object' && !Array.isArray(c)) return c;
+  }
+  if (typeof t.title === 'string' && (t.content_state || t.contentState || t.plain_text || t.preview_text)) return t;
+  return null;
+}
+
+function parseContentState(raw) {
+  let cs = raw;
+  if (typeof cs === 'string') {
+    try {
+      cs = JSON.parse(cs);
+    } catch {
+      return null;
+    }
+  }
+  if (!cs || typeof cs !== 'object') return null;
+  const blocksRaw = cs.blocks;
+  const blocks = Array.isArray(blocksRaw) ? blocksRaw : blocksRaw && typeof blocksRaw === 'object' ? Object.values(blocksRaw) : [];
+  if (!blocks.length) return null;
+  const emRaw = cs.entity_map ?? cs.entityMap ?? null;
+  const entities = new Map();
+  const add = (key, value) => {
+    if (key == null || value == null) return;
+    let v = value;
+    if (typeof v === 'string') {
+      try {
+        v = JSON.parse(v);
+      } catch {
+        return;
+      }
+    }
+    if (v && typeof v === 'object') entities.set(String(key), v);
+  };
+  if (Array.isArray(emRaw)) {
+    for (const item of emRaw) {
+      if (!item || typeof item !== 'object') continue;
+      if (item.key != null && item.value != null) add(item.key, item.value);
+    }
+  } else if (emRaw && typeof emRaw === 'object') {
+    for (const [k, v] of Object.entries(emRaw)) add(k, v);
+  }
+  return { blocks, entities };
+}
+
+function articleMediaBag(articleRes, settings) {
+  const raw = articleRes.media_entities || articleRes.mediaEntities || [];
+  const arr = Array.isArray(raw) ? raw : raw && typeof raw === 'object' ? Object.values(raw) : [];
+  const prepared = arr
+    .map((m, i) => {
+      if (!m || typeof m !== 'object') return null;
+      const type = m.type || (m.media_url_https || m.media_url ? 'photo' : '');
+      if (!type) return null;
+      const idStr = m.id_str || (m.media_id != null ? String(m.media_id) : m.media_key || `art${i + 1}`);
+      return { ...m, type, id_str: String(idStr) };
+    })
+    .filter(Boolean);
+  const list = normalizeMediaList(prepared, settings || {});
+  const byId = new Map();
+  for (let i = 0; i < list.length; i++) {
+    const rawId = prepared[i] && (prepared[i].media_id != null ? String(prepared[i].media_id) : prepared[i].id_str);
+    if (rawId) byId.set(rawId, list[i]);
+    if (prepared[i] && prepared[i].id_str) byId.set(String(prepared[i].id_str), list[i]);
+  }
+  return { list, byId };
+}
+
+function renderArticleInline(text, inlineStyles, entityRanges, entities) {
+  const str = String(text ?? '');
+  const len = str.length;
+  if (!len) return '';
+  const styles = (Array.isArray(inlineStyles) ? inlineStyles : [])
+    .map((r) => ({
+      start: Math.max(0, Math.min(len, Number(r && r.offset) || 0)),
+      end: Math.max(0, Math.min(len, (Number(r && r.offset) || 0) + (Number(r && r.length) || 0))),
+      style: String((r && r.style) || '').toLowerCase(),
+    }))
+    .filter((r) => r.end > r.start && r.style);
+  const links = [];
+  for (const r of Array.isArray(entityRanges) ? entityRanges : []) {
+    if (!r) continue;
+    const start = Math.max(0, Math.min(len, Number(r.offset) || 0));
+    const end = Math.max(0, Math.min(len, (Number(r.offset) || 0) + (Number(r.length) || 0)));
+    if (end <= start) continue;
+    const ent = entities.get(String(r.key));
+    if (!ent) continue;
+    const type = String(ent.type || '').toUpperCase();
+    const data = ent.data || {};
+    if (type === 'LINK') {
+      const url = String(data.url || data.href || '').trim();
+      if (url) links.push({ start, end, url });
+    }
+  }
+  const bounds = new Set([0, len]);
+  for (const r of [...styles, ...links]) {
+    bounds.add(r.start);
+    bounds.add(r.end);
+  }
+  const pts = [...bounds].sort((a, b) => a - b);
+  let out = '';
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i];
+    const b = pts[i + 1];
+    if (b <= a) continue;
+    const active = styles.filter((r) => r.start <= a && r.end >= b);
+    const link = links.find((r) => r.start <= a && r.end >= b);
+    let seg = str.slice(a, b);
+    const m = seg.match(/^(\s*)([\s\S]*?)(\s*)$/);
+    if (m && m[2]) {
+      let core = m[2];
+      const has = (name) => active.some((s) => s.style === name);
+      if (has('code')) core = `\`${core}\``;
+      if (has('bold')) core = `**${core}**`;
+      if (has('italic')) core = `*${core}*`;
+      if (has('strikethrough')) core = `~~${core}~~`;
+      if (link) core = `[${core}](${link.url})`;
+      seg = m[1] + core + m[3];
+    }
+    out += seg;
+  }
+  return out;
+}
+
+function contentStateToMarkdown(articleRes, settings) {
+  const parsed = parseContentState(articleRes.content_state ?? articleRes.contentState);
+  if (!parsed) return null;
+  const mediaBag = articleMediaBag(articleRes, settings);
+  const blocks = [];
+  const media = [];
+  const addMedia = (m) => {
+    if (m && !media.some((x) => x.key === m.key)) media.push({ ...m });
+  };
+  let lastWasList = false;
+  const pushBlock = (line, isList = false) => {
+    if (!line) return;
+    if (isList && lastWasList && blocks.length) blocks[blocks.length - 1] += `\n${line}`;
+    else blocks.push(line);
+    lastWasList = !!isList;
+  };
+  for (const block of parsed.blocks) {
+    if (!block || typeof block !== 'object') continue;
+    const type = String(block.type || 'unstyled').toLowerCase();
+    const text = String(block.text ?? '');
+    const inlineStyles = block.inline_style_ranges || block.inlineStyleRanges || [];
+    const entityRanges = block.entity_ranges || block.entityRanges || [];
+    if (type === 'atomic') {
+      let handled = false;
+      for (const r of Array.isArray(entityRanges) ? entityRanges : []) {
+        const ent = parsed.entities.get(String(r && r.key));
+        if (!ent) continue;
+        const etype = String(ent.type || '').toUpperCase();
+        const data = ent.data || {};
+        if (etype === 'MEDIA') {
+          const items = Array.isArray(data.media_items) ? data.media_items : [];
+          const ids = items.map((it) => String((it && (it.media_id ?? it.mediaId)) ?? '')).filter(Boolean);
+          if (!ids.length && data.media_id != null) ids.push(String(data.media_id));
+          if (!ids.length && data.entity_key) {
+            for (const [mid, m] of mediaBag.byId) if (String(mid) === String(data.entity_key)) ids.push(mid);
+          }
+          for (const id of ids) addMedia(mediaBag.byId.get(id));
+          handled = true;
+        } else if (etype === 'DIVIDER') {
+          pushBlock('---');
+          handled = true;
+        } else if (etype === 'MARKDOWN') {
+          const md = String(data.markdown ?? data.text ?? '').trim();
+          if (md) pushBlock(md);
+          handled = true;
+        } else if (etype === 'TWEET') {
+          const tid = data.tweet_id ?? data.tweetId;
+          if (tid != null && String(tid).trim()) pushBlock(`https://x.com/i/status/${String(tid).trim()}`);
+          handled = true;
+        }
+      }
+      if (!handled && text.trim()) pushBlock(text.trim());
+      continue;
+    }
+    if (type === 'code-block') {
+      const raw = text.replace(/\u00a0/g, ' ').trim();
+      if (raw) pushBlock(`\`\`\`\n${raw}\n\`\`\``);
+      continue;
+    }
+    let mdText = renderArticleInline(text, inlineStyles, entityRanges, parsed.entities).trim();
+    if (!mdText) continue;
+    if (type === 'header-one') mdText = `# ${mdText}`;
+    else if (type === 'header-two') mdText = `## ${mdText}`;
+    else if (type === 'header-three' || type === 'header-four') mdText = `### ${mdText}`;
+    else if (type === 'blockquote') mdText = mdText.split('\n').map((l) => `> ${l}`).join('\n');
+    else if (type === 'unordered-list-item') {
+      pushBlock(`- ${mdText}`, true);
+      continue;
+    } else if (type === 'ordered-list-item') {
+      pushBlock(`1. ${mdText}`, true);
+      continue;
+    }
+    pushBlock(mdText);
+  }
+  const text = blocks.join('\n\n').trim();
+  return text || media.length ? { text, media } : null;
+}
+
+// ArticleEntity → { articleId, title, text, media, bodyFrom, complete }
+export function articleDetailsFromEntity(articleRes, options = {}) {
+  if (!articleRes || typeof articleRes !== 'object' || Array.isArray(articleRes)) return null;
+  const title = String(articleRes.title || '').replace(/\s+/g, ' ').trim();
+  const articleId = String(articleRes.rest_id || articleRes.id || '').trim();
+  const fromState = contentStateToMarkdown(articleRes, options.settings || {});
+  let text = '';
+  let media = [];
+  let bodyFrom = '';
+  if (fromState && fromState.text) {
+    text = fromState.text;
+    media = fromState.media;
+    bodyFrom = 'content_state';
+  }
+  if (!text) {
+    for (const k of ['plain_text', 'plainText', 'text']) {
+      if (typeof articleRes[k] === 'string' && articleRes[k].trim()) {
+        text = articleRes[k].replace(/\r\n?/g, '\n').trim();
+        bodyFrom = 'plain_text';
+        break;
+      }
+    }
+  }
+  if (!text) {
+    for (const k of ['preview_text', 'previewText']) {
+      if (typeof articleRes[k] === 'string' && articleRes[k].trim()) {
+        text = articleRes[k].replace(/\r\n?/g, '\n').trim();
+        bodyFrom = 'preview_text';
+        break;
+      }
+    }
+  }
+  if (!text && !title) return null;
+  const complete = bodyFrom === 'content_state' || bodyFrom === 'plain_text';
+  return { articleId, title, text, media, bodyFrom, complete };
+}
+
+function statsTotal(stats) {
+  const s = stats || {};
+  return (Number(s.likes) || 0) + (Number(s.retweets) || 0) + (Number(s.replies) || 0) + (Number(s.bookmarks) || 0) + (Number(s.views) || 0);
+}
+
+// 合并保存来源：GraphQL 推文 / DOM 兜底 / 拦截到的 ArticleEntity（完整正文）
+// 解决「推文内嵌 Article 的 GraphQL 只有 preview_text 摘要，保存时只落了第一段」的问题。
+export function mergePostSources({ graphqlPost = null, domPost = null, articleResult = null, settings = {} } = {}) {
+  let post = graphqlPost || domPost || null;
+  if (!post) return null;
+  const fromGqlOnly = !!(graphqlPost && post === graphqlPost);
+
+  if (articleResult) {
+    const details = articleDetailsFromEntity(articleResult, { settings });
+    if (details && details.complete && (details.text || details.media.length)) {
+      post = {
+        ...post,
+        type: 'article',
+        articleTitle: details.title || post.articleTitle || '',
+        text: details.text || post.text,
+        media: details.media.length ? details.media : post.media,
+        ...(details.articleId ? { articleId: details.articleId } : {}),
+        articlePreviewOnly: false,
+      };
+      if (fromGqlOnly && !graphqlPost.articleTitle && details.title) post.articleTitle = details.title;
+    }
+  }
+
+  // GraphQL 只有文章摘要，页面 DOM 拿到了完整文章正文 → 用 DOM 正文/媒体补齐，保留 GraphQL 的统计与时间
+  if (fromGqlOnly && graphqlPost.articlePreviewOnly && domPost && domPost.type === 'article' && domPost.text && domPost.text.trim()) {
+    const gqlLen = String(graphqlPost.text || '').trim().length;
+    const domLen = String(domPost.text || '').trim().length;
+    if (domLen > gqlLen) {
+      post = {
+        ...graphqlPost,
+        type: 'article',
+        articleTitle: graphqlPost.articleTitle || domPost.articleTitle || '',
+        text: domPost.text,
+        media: domPost.media && domPost.media.length ? domPost.media : graphqlPost.media,
+        stats: statsTotal(graphqlPost.stats) > 0 || statsTotal(domPost.stats) === 0 ? graphqlPost.stats : domPost.stats,
+        publishedAt: graphqlPost.publishedAt || domPost.publishedAt || null,
+        author: graphqlPost.author && graphqlPost.author !== '未知作者' ? graphqlPost.author : domPost.author || graphqlPost.author,
+        source: 'graphql+dom',
+        articlePreviewOnly: false,
+      };
+    }
+  }
+  return post;
+}
+
 export function normalizeGraphqlTweet(input, options = {}) {
   const depth = options._depth || 0;
   const t = unwrapTweetResult(input);
@@ -243,26 +543,21 @@ export function normalizeGraphqlTweet(input, options = {}) {
   const handle = cleanHandle(userLegacy.screen_name || userCore.screen_name || '') || 'unknown';
   const author = String(userCore.name || userLegacy.name || handle || '未知作者');
 
-  // 长文（Article）字段路径为宽松探测，待真实样本校准
-  const articleRes = t.article?.article_results?.result || legacy.article?.article_results?.result || null;
-  const articleTitle = articleRes && typeof articleRes.title === 'string' ? articleRes.title.trim() : '';
-  let articleText = '';
-  if (articleRes) {
-    for (const k of ['plain_text', 'text', 'preview_text']) {
-      if (typeof articleRes[k] === 'string' && articleRes[k].trim()) {
-        articleText = articleRes[k];
-        break;
-      }
-    }
-  }
+  const articleRes = getArticleResultFromTweet(t);
+  const article = articleRes ? articleDetailsFromEntity(articleRes, options) : null;
+  const articleTitle = article && article.title ? article.title : '';
+  const articleText = article && article.text ? article.text : '';
 
   const note = legacy.note_tweet?.note_tweet_results?.result || null;
   const noteText = note && typeof note.text === 'string' ? note.text : '';
+  const usingArticle = !noteText && !!(articleRes && articleText);
   const rawText = noteText || articleText || (typeof legacy.full_text === 'string' ? legacy.full_text : '');
   const entities = (note && note.entity_set) || legacy.entities || {};
   const mediaList = legacy.extended_entities?.media || legacy.entities?.media || [];
-  const text = expandText(rawText, entities.urls, mediaList);
-  const media = normalizeMediaList(mediaList, options.settings || {});
+  const text = usingArticle ? rawText.trim() : expandText(rawText, entities.urls, mediaList);
+  const tweetMedia = normalizeMediaList(mediaList, options.settings || {});
+  const media = usingArticle && article && article.media.length ? article.media : tweetMedia;
+  const articlePreviewOnly = !!(articleRes && !noteText && (!article || !article.complete));
 
   let quote = null;
   const wantQuotes = options.settings ? options.settings.saveQuotes !== false : true;
@@ -282,7 +577,9 @@ export function normalizeGraphqlTweet(input, options = {}) {
     publishedAt: toIso(legacy.created_at),
     text,
     articleTitle: articleTitle || undefined,
-    type: articleTitle || articleText ? 'article' : 'tweet',
+    ...(article && article.articleId ? { articleId: article.articleId } : {}),
+    ...(articlePreviewOnly ? { articlePreviewOnly: true } : {}),
+    type: articleTitle || articleText || articleRes ? 'article' : 'tweet',
     stats: {
       likes: toInt(legacy.favorite_count),
       retweets: toInt(legacy.retweet_count),

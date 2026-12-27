@@ -11,6 +11,7 @@
   const BTN_ATTR = 'data-xsaver-btn';
   const MAX_CACHE = 120;
   const tweets = new Map(); // tweetId -> raw GraphQL tweet result（来自 bridge）
+  const articles = new Map(); // articleId -> raw ArticleEntity（带完整 content_state/plain_text，来自 bridge）
 
   // ---------- 自诊断（供 popup 显示：脚本是否在页面运行、匹配到多少推文/按钮） ----------
   const diag = {
@@ -24,6 +25,7 @@
     rootMethod: 'none',
     methods: {},
     cache: 0,
+    articleCache: 0,
     bridge: null,
     fab: false,
     lastError: null,
@@ -42,7 +44,7 @@
   let diagTimer = null;
   let lastDiagKey = '';
   function diagKey() {
-    return [diag.articles, diag.injected, diag.noInfo, diag.cache, diag.rootMethod, diag.fab, diag.lastError || '', JSON.stringify(diag.methods), JSON.stringify(diag.bridge)].join('|');
+    return [diag.articles, diag.injected, diag.noInfo, diag.cache, diag.articleCache, diag.rootMethod, diag.fab, diag.lastError || '', JSON.stringify(diag.methods), JSON.stringify(diag.bridge)].join('|');
   }
   function sendDiagNow() {
     try {
@@ -84,6 +86,12 @@
     while (tweets.size > MAX_CACHE) tweets.delete(tweets.keys().next().value);
     diag.cache = tweets.size;
   }
+  function rememberArticle(id, result) {
+    if (articles.has(id)) articles.delete(id);
+    articles.set(id, result);
+    while (articles.size > 30) articles.delete(articles.keys().next().value);
+    diag.articleCache = articles.size;
+  }
 
   window.addEventListener('message', (event) => {
     if (event.source !== window) return;
@@ -92,8 +100,14 @@
     if (data.kind === 'tweet' && data.tweetId && data.result) {
       remember(String(data.tweetId), data.result);
       reportDiag();
+    } else if (data.kind === 'article' && data.articleId && data.result) {
+      rememberArticle(String(data.articleId), data.result);
+      reportDiag();
     } else if (data.kind === 'hello-reply' && Array.isArray(data.items)) {
       for (const it of data.items) if (it && it.tweetId && it.result) remember(String(it.tweetId), it.result);
+      if (Array.isArray(data.articles)) {
+        for (const it of data.articles) if (it && it.articleId && it.result) rememberArticle(String(it.articleId), it.result);
+      }
       reportDiag();
     } else if (data.kind === 'bridge-stats' && data.stats) {
       diag.bridge = data.stats;
@@ -200,17 +214,36 @@
     };
   }
 
-  // X Article（长文独立页面）：x.com/<user>/article/<id> 或 x.com/i/article/<id>
+  // 页面里是否出现了 X Article 阅读区（新版部分 Article 直接挂在 /<user>/status/<id> 下）
+  function isArticleReaderPresent() {
+    try {
+      if (document.querySelector('[data-testid="twitterArticleReadView"], [data-testid="twitterArticleRichTextView"], [data-testid="twitter-article-title"]')) return true;
+      const blocks = document.querySelectorAll('[class*="longform-"]');
+      if (blocks.length >= 2) return true;
+    } catch {
+      /* ignore */
+    }
+    return false;
+  }
+
+  // X Article（长文页面）：x.com/<user>/article/<id>、x.com/i/article/<id>，或带文章阅读区的 /<user>/status/<id>
   function pageArticleInfo() {
     const m = location.pathname.match(/^\/([^/]+)\/article\/(\d+)/i);
-    if (!m) return null;
-    const handle = m[1];
-    return {
-      handle,
-      id: m[2],
-      url: handle === 'i' ? `https://x.com/i/article/${m[2]}` : `https://x.com/${handle}/article/${m[2]}`,
-      kind: 'article',
-    };
+    if (m) {
+      const handle = m[1];
+      return {
+        handle,
+        id: m[2],
+        articleId: m[2],
+        url: handle === 'i' ? `https://x.com/i/article/${m[2]}` : `https://x.com/${handle}/article/${m[2]}`,
+        kind: 'article',
+      };
+    }
+    if (isArticleReaderPresent()) {
+      const s = pageStatusInfo();
+      if (s) return { handle: s.handle, id: s.id, url: s.url, kind: 'article', articleFromStatus: true };
+    }
+    return null;
   }
 
   // 元素与容器处于同一条推文范围（排除嵌套推文里的元素；非 article 容器如改版卡片不受限）
@@ -636,6 +669,24 @@
       }
       return title.parentElement || title;
     }
+    // 没有阅读区 testid 时：用 longform 正文块的首尾找最近公共容器
+    try {
+      const blocks = [...document.querySelectorAll('[class*="longform-"]')].filter((el) => {
+        const cls = typeof el.className === 'string' ? el.className : '';
+        return /(^|\s)longform-/.test(cls) && !(el.closest && el.closest('[data-xsaver-wrap]'));
+      });
+      if (blocks.length) {
+        const last = blocks[blocks.length - 1];
+        let n = blocks[0].parentElement;
+        for (let i = 0; n && n !== document.body && i < 16; i++) {
+          if (n.contains(last)) return n;
+          n = n.parentElement;
+        }
+        return blocks[0].parentElement || blocks[0];
+      }
+    } catch {
+      /* ignore */
+    }
     return null;
   }
 
@@ -819,10 +870,17 @@
 
     const blocks = collectArticleBlocks(root);
     const mdBlocks = [];
+    let prevListKind = '';
     for (const el of blocks) {
       try {
+        const kind = articleKindOf(el);
         const md = articleBlockToMd(el);
-        if (md) mdBlocks.push(md);
+        if (!md) continue;
+        const listKind = kind === 'unordered-list-item' || kind === 'ordered-list-item' ? kind : '';
+        // 连续列表项合并为同一列表（单换行），避免每个条目之间多出空行
+        if (listKind && listKind === prevListKind && mdBlocks.length) mdBlocks[mdBlocks.length - 1] += `\n${md}`;
+        else mdBlocks.push(md);
+        prevListKind = listKind;
       } catch {
         /* ignore */
       }
@@ -960,7 +1018,7 @@
       if (artInfo) {
         const artRoot = findArticleRoot();
         if (artRoot) {
-          diag.rootMethod = 'article-page';
+          diag.rootMethod = artInfo.articleFromStatus ? 'article-status' : 'article-page';
           diag.articles = 1;
           if (artRoot.getAttribute('data-xsaver-article-root') !== '1') {
             artRoot.setAttribute('data-xsaver-article-root', '1');
@@ -1227,6 +1285,32 @@
   // ---------- 保存 ----------
   let ownSaveAt = 0; // 本页发起的保存时间：用于忽略 storage 变更回放，避免重复提示
 
+  function articleIdFromCachedTweet(cached) {
+    try {
+      const r =
+        (cached && cached.article && cached.article.article_results && cached.article.article_results.result) ||
+        (cached && cached.legacy && cached.legacy.article && cached.legacy.article.article_results && cached.legacy.article.article_results.result);
+      if (!r) return '';
+      const id = r.rest_id || r.id;
+      return id != null && /^\d+$/.test(String(id)) ? String(id) : '';
+    } catch {
+      return '';
+    }
+  }
+
+  // 文章 ID 也可能只出现在页面链接里（如「阅读全文」/ 评论区链接 x.com/<user>/article/<id>）
+  function findArticleIdOnPage() {
+    try {
+      for (const a of document.querySelectorAll('a[href*="/article/"]')) {
+        const m = String(a.getAttribute('href') || '').match(/\/article\/(\d+)/);
+        if (m) return m[1];
+      }
+    } catch {
+      /* ignore */
+    }
+    return '';
+  }
+
   function feishuResultLine(feishu) {
     if (!feishu || feishu.skipped) return '';
     if (feishu.ok) return `飞书多维表格：${feishu.action === 'updated' ? '已更新记录' : '已写入记录'}`;
@@ -1254,13 +1338,19 @@
     ownSaveAt = Date.now();
 
     const isArticle = info && info.kind === 'article';
-    const cached = isArticle ? null : tweets.get(info.id) || null;
+    const cached = tweets.get(String(info.id)) || null;
+    let articleResult = null;
+    if (isArticle) {
+      const aid = info.articleId || articleIdFromCachedTweet(cached) || findArticleIdOnPage();
+      if (aid && articles.has(String(aid))) articleResult = articles.get(String(aid));
+    }
     const payload = {
       tweetId: info.id,
       pageUrl: location.href,
       tweetUrl: info.url,
       graphqlResult: cached,
-      domFallback: cached ? null : isArticle ? extractArticleDom(article, info) : extractDom(article, info),
+      domFallback: isArticle ? extractArticleDom(article, info) : cached ? null : extractDom(article, info),
+      ...(articleResult ? { articleResult } : {}),
     };
 
     let nextState = 'done';
@@ -1326,6 +1416,12 @@
           if (toastKind === 'ok') toastKind = 'warn';
           toastMs = Math.max(toastMs, 12000);
         }
+      }
+      const warns = res && Array.isArray(res.warnings) ? res.warnings.filter(Boolean) : [];
+      if (warns.length) {
+        toastMsg = toastMsg ? `${toastMsg}\n⚠ ${warns.join('\n⚠ ')}` : `⚠ ${warns.join('\n⚠ ')}`;
+        if (toastKind === 'ok') toastKind = 'warn';
+        toastMs = Math.max(toastMs, 12000);
       }
     }
 
@@ -1419,6 +1515,11 @@
       if (fl) {
         msg = msg ? `${msg}\n${fl}` : fl;
         if (!(ls.feishu && ls.feishu.ok) && kind === 'ok') kind = 'warn';
+      }
+      const warns = Array.isArray(ls.warnings) ? ls.warnings.filter(Boolean) : [];
+      if (warns.length) {
+        msg = msg ? `${msg}\n⚠ ${warns.join('\n⚠ ')}` : `⚠ ${warns.join('\n⚠ ')}`;
+        if (kind === 'ok') kind = 'warn';
       }
     }
     setFabState(state);

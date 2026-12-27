@@ -3,7 +3,7 @@
 ![X Saver](docs/banner.svg)
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.4.1-1d9bf0?style=flat-square" />
+  <img alt="version" src="https://img.shields.io/badge/version-0.4.2-1d9bf0?style=flat-square" />
   <img alt="license" src="https://img.shields.io/badge/license-MIT-00ba7c?style=flat-square" />
   <img alt="manifest" src="https://img.shields.io/badge/Manifest-V3-0f172a?style=flat-square" />
   <img alt="chrome" src="https://img.shields.io/badge/Chrome%20%2F%20Edge-%E2%89%A5120-4285F4?style=flat-square" />
@@ -62,7 +62,7 @@ git clone https://github.com/gghzd/x-saver.git x-saver
 
 - **推文详情页**：右下角「保存为 Markdown」保存当前主推文；主推文操作栏末尾的「存 MD」也只保存该条。
 - **时间线 / 主页 / 搜索页**：每条推文各有自己的「存 MD」；悬浮按钮保存最靠近屏幕中央的那条。
-- **X Article 长文页**（`x.com/<作者>/article/<id>`）：阅读区顶部出现「存 MD」，右下角同样有悬浮按钮。
+- **X Article 长文页**（`x.com/<作者>/article/<id>`，以及新版挂在 `x.com/<作者>/status/<id>` 下的文章阅读页）：阅读区顶部出现「存 MD」，右下角同样有悬浮按钮。
 - 保存完成后，按钮变绿「已保存」，气泡显示保存到的目录与文件名、附件新写入 / 跳过数量；若飞书同步失败也会在气泡里提示（已写入 / 已更新 / 失败原因 / 已加入重试队列）。
 
 ### 首次或浏览器重启后的目录授权
@@ -205,13 +205,13 @@ type: "tweet"
 npm install
 
 # 纯 Node 单元测试（不需要浏览器）
-npm run test:m1       # 归一化 / Markdown / 模板 / 开关 / Article，18 项
+npm run test:m1       # 归一化 / Markdown / 模板 / 开关 / Article，23 项
 npm run test:m3       # 飞书同步：字段映射 / token / 去重 / 错误分类 / 权限报错 / 连接测试，43 项
 npm test              # 以上两个一起跑
 
 # 端到端验证（需要本机安装 Edge 或 Chrome；可用 CHROME_BIN 指定浏览器路径）
 npm run verify:m0     # M0 自检：目录句柄 / 流式写盘 / 幂等 / 部分失败，13 项 + 7 项当前目录试写
-npm run verify:m1     # M1：按钮注入 / 两种保存路径 / 改版页面 / X Article / 弹窗，31 项
+npm run verify:m1     # M1：按钮注入 / 两种保存路径 / 改版页面 / X Article（含 /status/ 形式）/ 弹窗，40 项
 npm run verify:m3     # M3+M4：设置页自动保存 / 预览 / 重置 + Mock 飞书全流程，25 项
 ```
 
@@ -235,7 +235,7 @@ npm run verify:m3     # M3+M4：设置页自动保存 / 预览 / 重置 + Mock �
 
 ## 版本记录
 
-见 [CHANGELOG.md](CHANGELOG.md)。当前版本 **v0.4.1**（2026-12-23）：修复视频封面（webp 缩略图）404 与部分失败误报「保存失败」，以及保存后切换到别的推文仍显示「已保存」；v0.4.0 补齐 X Article 长文页。
+见 [CHANGELOG.md](CHANGELOG.md)。当前版本 **v0.4.2**（2026-12-27）：修复 `/status/<id>` 形式发布的 X Article 只保存了摘要第一段的问题（解析 Article `content_state` 并合并页面文章正文）；v0.4.1 修复视频封面 404 与换推文状态残留。
 
 ## 关注「刚刚好知道」
 

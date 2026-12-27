@@ -15,6 +15,8 @@ import {
   toOrigUrl,
   extFromUrl,
   mediaFallbackUrls,
+  articleDetailsFromEntity,
+  mergePostSources,
 } from '../extension/shared/normalize.js';
 import { buildSaveJob, computeTitle } from '../extension/shared/markdown.js';
 
@@ -217,6 +219,149 @@ test('DOM 视频封面（webp）：poster 归一为 jpg+orig，退化为封面�
   raw.media[0].poster = 'https://pbs.twimg.com/amplify_video_thumb/1/img/X?format=webp&name=orig';
   const built2 = buildSaveJob(raw, DEFAULT_SETTINGS, { now: NOW });
   assert.deepEqual(built2.job.media.map((m) => m.filename), ['01_dom1_poster.jpg']);
+});
+
+test('X Article GraphQL：真实形状只有 preview_text 时标记 articlePreviewOnly，不把摘要当全文', () => {
+  const previewTweet = {
+    rest_id: '2136794692255703393',
+    core: { user_results: { result: { core: { screen_name: 'renagonzaga', name: '生于Ai' } } } },
+    views: { count: '60660' },
+    legacy: {
+      full_text: '',
+      created_at: 'Sat Dec 26 12:02:09 +0000 2026',
+      favorite_count: 466,
+      retweet_count: 68,
+      reply_count: 49,
+      bookmark_count: 772,
+    },
+    article: {
+      article_results: {
+        result: {
+          rest_id: '9000000000000000001',
+          title: '公众号 100W 收益，今日违背祖训！5 大爆款赛道 0-1 实操全公开',
+          preview_text: '同样是在做公众号流量主，为什么有人每天苦熬两千字阅读不到两百？',
+        },
+      },
+    },
+  };
+  const p = normalizeGraphqlTweet(previewTweet, { settings: DEFAULT_SETTINGS });
+  assert.equal(p.type, 'article');
+  assert.equal(p.articlePreviewOnly, true);
+  assert.equal(p.articleId, '9000000000000000001');
+  assert.equal(p.articleTitle, '公众号 100W 收益，今日违背祖训！5 大爆款赛道 0-1 实操全公开');
+  assert.equal(p.text, '同样是在做公众号流量主，为什么有人每天苦熬两千字阅读不到两百？');
+  assert.equal(p.stats.likes, 466);
+  assert.equal(p.stats.views, 60660);
+});
+
+test('X Article GraphQL：content_state（blocks/entity_map）转 Markdown（标题/粗体/链接/列表/图片/引用）', () => {
+  const artRes = {
+    rest_id: '9002',
+    title: '长文标题',
+    preview_text: '摘要第一段',
+    media_entities: [
+      { media_id: '111', media_key: '3_ART1', type: 'photo', media_url_https: 'https://pbs.twimg.com/media/ART1?format=jpg&name=large' },
+    ],
+    content_state: {
+      blocks: [
+        { key: 'b1', type: 'header-one', text: '小标题', inlineStyleRanges: [], entityRanges: [] },
+        {
+          key: 'b2',
+          type: 'unstyled',
+          text: '第一段 有粗体和链接',
+          inlineStyleRanges: [{ offset: 4, length: 2, style: 'Bold' }],
+          entityRanges: [{ offset: 8, length: 2, key: 0 }],
+        },
+        { key: 'b3', type: 'unordered-list-item', text: '要点一', inlineStyleRanges: [], entityRanges: [] },
+        { key: 'b4', type: 'unordered-list-item', text: '要点二', inlineStyleRanges: [], entityRanges: [] },
+        { key: 'b5', type: 'atomic', text: ' ', inlineStyleRanges: [], entityRanges: [{ offset: 0, length: 1, key: 1 }] },
+        { key: 'b6', type: 'blockquote', text: '引用一句', inlineStyleRanges: [], entityRanges: [] },
+      ],
+      entity_map: [
+        { key: 0, value: { type: 'LINK', data: { url: 'https://example.com/a' } } },
+        { key: 1, value: { type: 'MEDIA', data: { media_items: [{ media_id: '111' }] } } },
+      ],
+    },
+  };
+  const details = articleDetailsFromEntity(artRes, { settings: DEFAULT_SETTINGS });
+  assert.equal(details.complete, true);
+  assert.equal(details.bodyFrom, 'content_state');
+  assert.ok(details.text.includes('第一段 **有粗**体和[链接](https://example.com/a)'), details.text);
+  assert.ok(details.text.includes('# 小标题'));
+  assert.ok(details.text.includes('- 要点一\n- 要点二'));
+  assert.ok(details.text.includes('> 引用一句'));
+  assert.ok(!details.text.includes('摘要第一段'));
+  assert.equal(details.media.length, 1);
+  assert.equal(details.media[0].url, 'https://pbs.twimg.com/media/ART1?format=jpg&name=orig');
+
+  // 嵌进推文 GraphQL 结果：不再标记 preview-only
+  const tweet = {
+    rest_id: '2136794692255703399',
+    core: { user_results: { result: { core: { screen_name: 'renagonzaga', name: '生于Ai' } } } },
+    legacy: { full_text: '', created_at: 'Sat Dec 26 12:02:09 +0000 2026' },
+    article: { article_results: { result: artRes } },
+  };
+  const post = normalizeGraphqlTweet(tweet, { settings: DEFAULT_SETTINGS });
+  assert.equal(post.type, 'article');
+  assert.equal(!!post.articlePreviewOnly, false);
+  assert.ok(post.text.includes('引用一句'));
+  assert.equal(post.media.length, 1);
+});
+
+test('mergePostSources：GraphQL 只有摘要 + DOM 拿到全文 → 保留 GraphQL 统计、正文用 DOM、清除 preview 标记', () => {
+  const previewTweet = {
+    rest_id: '2136794692255703393',
+    core: { user_results: { result: { core: { screen_name: 'renagonzaga', name: '生于Ai' } } } },
+    views: { count: '60660' },
+    legacy: { full_text: '', created_at: 'Sat Dec 26 12:02:09 +0000 2026', favorite_count: 466, bookmark_count: 772 },
+    article: { article_results: { result: { rest_id: '9001', title: '文章标题', preview_text: '只有第一段摘要' } } },
+  };
+  const gqlPost = normalizeGraphqlTweet(previewTweet, { settings: DEFAULT_SETTINGS });
+  const domPost = normalizeDomPayload(
+    {
+      id: '2136794692255703393',
+      url: 'https://x.com/renagonzaga/status/2136794692255703393',
+      handle: 'renagonzaga',
+      author: '生于Ai',
+      articleTitle: '文章标题',
+      type: 'article',
+      text: '# 小标题\n\n第一段摘要\n\n## 第二部分\n\n后面还有很多内容。',
+      publishedAt: '2026-12-26T12:02:09.000Z',
+      stats: { likes: 1 },
+      media: [{ kind: 'photo', url: 'https://pbs.twimg.com/media/FULL?format=jpg&name=orig', alt: '' }],
+    },
+    { settings: DEFAULT_SETTINGS }
+  );
+  const merged = mergePostSources({ graphqlPost: gqlPost, domPost, articleResult: null, settings: DEFAULT_SETTINGS });
+  assert.equal(merged.source, 'graphql+dom');
+  assert.equal(merged.type, 'article');
+  assert.equal(!!merged.articlePreviewOnly, false);
+  assert.ok(merged.text.includes('后面还有很多内容。'));
+  assert.equal(merged.stats.likes, 466);
+  assert.equal(merged.stats.views, 60660);
+  assert.equal(merged.media.length, 1);
+
+  // 只有摘要、没有 DOM 全文：保持 preview 标记（后台据此给出警告）
+  const noDom = mergePostSources({ graphqlPost: gqlPost, domPost: null, articleResult: null, settings: DEFAULT_SETTINGS });
+  assert.equal(noDom.articlePreviewOnly, true);
+
+  // 拦截到完整 ArticleEntity：优先用 content_state 正文，保留推文统计
+  const fullArt = {
+    rest_id: '9001',
+    title: '文章标题',
+    content_state: {
+      blocks: [
+        { key: 'a', type: 'unstyled', text: '完整第一段', inlineStyleRanges: [], entityRanges: [] },
+        { key: 'b', type: 'unstyled', text: '完整第二段', inlineStyleRanges: [], entityRanges: [] },
+      ],
+      entity_map: [],
+    },
+  };
+  const withArt = mergePostSources({ graphqlPost: gqlPost, domPost: null, articleResult: fullArt, settings: DEFAULT_SETTINGS });
+  assert.equal(!!withArt.articlePreviewOnly, false);
+  assert.equal(withArt.text, '完整第一段\n\n完整第二段');
+  assert.equal(withArt.stats.likes, 466);
+  assert.equal(withArt.articleTitle, '文章标题');
 });
 
 test('X Article 兜底：normalizeDomPayload 保留 /article/ 链接、type=article 与文章标题', () => {

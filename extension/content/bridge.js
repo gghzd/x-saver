@@ -12,8 +12,10 @@
   const MAX_SAMPLES = 8;
   const MAX_SAMPLE_CHARS = 1500000;
   const MAX_RECENT = 12;
+  const MAX_ARTICLE_CACHE = 20;
 
-  const cache = new Map(); // id -> { result, op, cachedAt }
+  const cache = new Map(); // tweetId -> { result, op, cachedAt }
+  const articleCache = new Map(); // articleId -> { result, op, cachedAt }（只收带完整正文的 ArticleEntity）
   const samples = []; // 最近 GraphQL 原始响应样本：{ at, url, path, op, status, ok, bytes, matched, text }
   const recent = []; // 紧凑诊断列表：{ at, op, path, status, ok, bytes, matched, keys, dataKeys, error, snippet }
 
@@ -83,12 +85,35 @@
     return '';
   }
 
-  function collect(node, found, seen) {
+  // ArticleEntity：带完整正文（content_state.blocks 或 plain_text）的文章对象；只有 preview_text 的摘要对象不算
+  function asArticleEntity(obj) {
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return null;
+    const cs = obj.content_state || obj.contentState;
+    let hasBlocks = false;
+    if (cs && typeof cs === 'object') {
+      const b = cs.blocks;
+      hasBlocks = Array.isArray(b) ? b.length > 0 : !!(b && typeof b === 'object' && Object.keys(b).length > 0);
+    } else if (typeof cs === 'string' && cs.length > 2) {
+      hasBlocks = /\bblocks\b/.test(cs);
+    }
+    const hasPlain = typeof obj.plain_text === 'string' && obj.plain_text.trim().length > 0;
+    if (!hasBlocks && !hasPlain) return null;
+    const id = obj.rest_id || obj.article_id || obj.id;
+    if (id == null || String(id).trim() === '') return null;
+    return obj;
+  }
+
+  function addArticle(art, articles) {
+    const id = String(art.rest_id || art.article_id || art.id || '');
+    if (id) articles.set(id, art);
+  }
+
+  function collect(node, found, articles, seen) {
     if (!node || typeof node !== 'object') return;
     if (seen.has(node)) return;
     seen.add(node);
     if (Array.isArray(node)) {
-      for (const item of node) collect(item, found, seen);
+      for (const item of node) collect(item, found, articles, seen);
       return;
     }
     const tw = asTweetResult(node);
@@ -96,13 +121,21 @@
       const id = idOf(tw);
       if (id) {
         found.set(id, tw);
-        // 仅继续向下找引用推文（quoted_status_result）与包装层，不遍历无关字段
-        if (tw.tweet) collect(tw.tweet, found, seen);
-        if (tw.legacy && tw.legacy.quoted_status_result) collect(tw.legacy.quoted_status_result, found, seen);
+        // 仅继续向下找引用推文（quoted_status_result）、内嵌 Article 与包装层，不遍历无关字段
+        if (tw.tweet) collect(tw.tweet, found, articles, seen);
+        if (tw.legacy && tw.legacy.quoted_status_result) collect(tw.legacy.quoted_status_result, found, articles, seen);
+        const emb = (tw.article && tw.article.article_results && tw.article.article_results.result) || (tw.legacy && tw.legacy.article && tw.legacy.article.article_results && tw.legacy.article.article_results.result);
+        const artEmb = asArticleEntity(emb);
+        if (artEmb) addArticle(artEmb, articles);
       }
       return;
     }
-    for (const key of Object.keys(node)) collect(node[key], found, seen);
+    const art = asArticleEntity(node);
+    if (art) {
+      addArticle(art, articles);
+      return;
+    }
+    for (const key of Object.keys(node)) collect(node[key], found, articles, seen);
   }
 
   function postToContent(payload) {
@@ -123,6 +156,16 @@
       cache.delete(first);
     }
     postToContent({ kind: 'tweet', tweetId: id, op, url: String(url || '').slice(0, 300), result });
+  }
+
+  function publishArticle(articleId, result, op, url) {
+    const id = String(articleId || '');
+    if (!id) return;
+    const prev = articleCache.get(id);
+    if (prev && prev.result === result) return;
+    articleCache.set(id, { result, op, cachedAt: Date.now() });
+    while (articleCache.size > MAX_ARTICLE_CACHE) articleCache.delete(articleCache.keys().next().value);
+    postToContent({ kind: 'article', articleId: id, op, url: String(url || '').slice(0, 300), result });
   }
 
   function pushRecent(entry) {
@@ -183,13 +226,15 @@
       let matched = 0;
       try {
         const found = new Map();
-        collect(json, found, new WeakSet());
+        const arts = new Map();
+        collect(json, found, arts, new WeakSet());
         for (const [id, result] of found) {
           matched += 1;
           const prev = cache.get(id);
           if (prev && prev.result === result) continue;
           publish(result, op, url);
         }
+        for (const [aid, art] of arts) publishArticle(aid, art, op, url);
       } catch (err) {
         /* 拦截失败不能影响页面本身 */
         entry.error = String(err && err.message ? err.message : err);
@@ -360,7 +405,9 @@
     if (data.kind === 'hello') {
       const items = [];
       for (const [id, entry] of cache) items.push({ tweetId: id, op: entry.op, result: entry.result });
-      postToContent({ kind: 'hello-reply', items });
+      const articles = [];
+      for (const [aid, entry] of articleCache) articles.push({ articleId: aid, op: entry.op, result: entry.result });
+      postToContent({ kind: 'hello-reply', items, articles });
       return;
     }
     if (data.kind === 'get-samples') {

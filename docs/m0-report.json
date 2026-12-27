@@ -1,5 +1,5 @@
 {
-  "verifiedAt": "2026-12-23T14:01:55.027Z",
+  "verifiedAt": "2026-12-27T07:14:35.483Z",
   "browser": {
     "name": "Microsoft Edge",
     "version": "Edg/159.0.4402.72",
@@ -17,7 +17,7 @@
     "/manifest.json": 1
   },
   "result": {
-    "startedAt": "2026-12-23T14:01:54.534Z",
+    "startedAt": "2026-12-27T07:14:35.009Z",
     "server": "http://127.0.0.1:8788",
     "checks": [
       {
@@ -190,15 +190,15 @@
       }
     ],
     "timings": {
-      "firstWallMs": 92,
+      "firstWallMs": 77,
       "totalBytes": 25683960,
-      "saveMs": 76,
-      "mbPerSec": 322.29,
+      "saveMs": 66,
+      "mbPerSec": 371.12,
       "perAttachment": [
         {
           "filename": "01_photo.png",
           "bytes": 338114,
-          "ms": 27
+          "ms": 24
         },
         {
           "filename": "02_photo.jpg",
@@ -208,7 +208,7 @@
         {
           "filename": "03_clip.mp4",
           "bytes": 25165824,
-          "ms": 41
+          "ms": 37
         }
       ]
     },
@@ -222,7 +222,7 @@
           {
             "filename": "01_photo.png",
             "bytes": 338114,
-            "ms": 27
+            "ms": 24
           },
           {
             "filename": "02_photo.jpg",
@@ -232,7 +232,7 @@
           {
             "filename": "03_clip.mp4",
             "bytes": 25165824,
-            "ms": 41
+            "ms": 37
           }
         ],
         "skipped": [],
@@ -241,8 +241,8 @@
           "name": "2026-12-23_风之旅人_2034567890123.md",
           "bytes": 503
         },
-        "ms": 76,
-        "orchestrationMs": 92,
+        "ms": 66,
+        "orchestrationMs": 77,
         "offscreenAlive": true
       },
       "second": {
@@ -261,8 +261,8 @@
           "name": "2026-12-23_风之旅人_2034567890123.md",
           "bytes": 503
         },
-        "ms": 1,
-        "orchestrationMs": 6,
+        "ms": 2,
+        "orchestrationMs": 2,
         "offscreenAlive": true
       },
       "partial": {
@@ -304,7 +304,7 @@
     ],
     "runtime": {
       "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0",
-      "extensionVersion": "0.4.1",
+      "extensionVersion": "0.4.2",
       "sw": "n/a",
       "opfsPermission": "granted",
       "offscreenAliveAfter": true,
@@ -320,10 +320,10 @@
     "passed": 13,
     "total": 13,
     "allPassed": true,
-    "finishedAt": "2026-12-23T14:01:54.737Z"
+    "finishedAt": "2026-12-27T07:14:35.204Z"
   },
   "writeResult": {
-    "startedAt": "2026-12-23T14:01:54.805Z",
+    "startedAt": "2026-12-27T07:14:35.272Z",
     "server": "http://127.0.0.1:8788",
     "checks": [
       {
@@ -349,8 +349,8 @@
           "attachments": 3,
           "skipped": 0,
           "errors": [],
-          "ms": 50,
-          "wallMs": 51
+          "ms": 72,
+          "wallMs": 74
         }
       },
       {
@@ -391,17 +391,17 @@
         {
           "filename": "01_photo.png",
           "bytes": 338114,
-          "ms": 4
+          "ms": 12
         },
         {
           "filename": "02_photo.jpg",
           "bytes": 180022,
-          "ms": 2
+          "ms": 7
         },
         {
           "filename": "03_clip.mp4",
           "bytes": 25165824,
-          "ms": 43
+          "ms": 51
         }
       ],
       "skipped": [],
@@ -410,11 +410,11 @@
         "name": "2026-12-23_当前目录试写_2034567890123.md",
         "bytes": 509
       },
-      "ms": 50,
-      "orchestrationMs": 51,
+      "ms": 72,
+      "orchestrationMs": 73,
       "offscreenAlive": true
     },
-    "wallMs": 51,
-    "finishedAt": "2026-12-23T14:01:54.905Z"
+    "wallMs": 74,
+    "finishedAt": "2026-12-27T07:14:35.400Z"
   }
 }

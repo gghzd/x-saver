@@ -1,7 +1,7 @@
 // Service Worker：消息路由与编排（不碰 DOM / 文件系统；实际写盘在 offscreen 文档）。
 import { getHandle } from './shared/handle-store.js';
 import { getSettings } from './shared/settings.js';
-import { normalizeGraphqlTweet, normalizeDomPayload } from './shared/normalize.js';
+import { normalizeGraphqlTweet, normalizeDomPayload, mergePostSources } from './shared/normalize.js';
 import { buildSaveJob } from './shared/markdown.js';
 import {
   feishuConfigFromSettings,
@@ -510,9 +510,15 @@ async function saveTweetFlow(payload, opts = {}) {
 
   let post = null;
   try {
-    post = payload && payload.graphqlResult
-      ? normalizeGraphqlTweet(payload.graphqlResult, { settings })
-      : normalizeDomPayload(payload && payload.domFallback, { settings });
+    const parseOpts = { settings: settings || undefined };
+    const graphqlPost = payload && payload.graphqlResult ? normalizeGraphqlTweet(payload.graphqlResult, parseOpts) : null;
+    const domPost = payload && payload.domFallback ? normalizeDomPayload(payload.domFallback, parseOpts) : null;
+    post = mergePostSources({
+      graphqlPost,
+      domPost,
+      articleResult: payload && payload.articleResult ? payload.articleResult : null,
+      settings: settings || {},
+    });
   } catch {
     post = null;
   }
@@ -572,6 +578,10 @@ async function saveTweetFlow(payload, opts = {}) {
     }
   }
 
+  const warnings = [];
+  if (post.articlePreviewOnly) {
+    warnings.push('仅获取到文章摘要（正文没有在这页展开）：请在 X 上打开文章全文后再保存一次。');
+  }
   const out = {
     // 部分附件失败但 Markdown 已写入：仍视为「部分成功」（ok=true + partial=true），避免页面/弹窗误报「保存失败」
     ok: !!(res && (res.ok || res.md)),
@@ -579,6 +589,7 @@ async function saveTweetFlow(payload, opts = {}) {
     mdWritten,
     errorCode: res && res.errorCode ? res.errorCode : null,
     error: res && res.error ? res.error : null,
+    warnings,
     errors: (res && res.errors) || [],
     folderName: built.job.folderName,
     mdName: built.job.mdName,
@@ -603,6 +614,8 @@ async function saveTweetFlow(payload, opts = {}) {
           author: post.author,
           publishedAt: post.publishedAt || null,
           type: post.type || 'tweet',
+          articleId: post.articleId || null,
+          articlePreviewOnly: !!post.articlePreviewOnly,
           stats: post.stats,
         },
         markdown: built.markdown,

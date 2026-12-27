@@ -245,6 +245,93 @@ function articleHtml() {
 </html>`;
 }
 
+function statusArticleHtml() {
+  return `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>Mock X Status Article</title>
+<style>
+  body { font-family: -apple-system, sans-serif; padding: 20px; background: #fff; }
+  .article-page { max-width: 720px; }
+  [data-testid="twitter-article-title"] { font-size: 24px; }
+  [data-testid="tweetPhoto"] img { max-width: 240px; display: block; }
+  .article-actions { display: flex; gap: 8px; margin-top: 12px; }
+</style>
+</head>
+<body>
+  <div class="article-page">
+    <div data-testid="User-Name"><a href="/renagonzaga"><span>生于Ai</span><span>@renagonzaga</span></a></div>
+    <div data-testid="twitterArticleReadView">
+      <h1 data-testid="twitter-article-title">公众号 100W 收益，今日违背祖训！5 大爆款赛道 0-1 实操全公开</h1>
+      <div class="longform-unstyled" data-offset-key="s1"><span data-text="true">同样是在做公众号流量主，为什么有人每天苦熬两千字阅读不到两百？</span></div>
+      <div class="longform-header-two" data-offset-key="s2"><span data-text="true">一、赛道怎么选</span></div>
+      <div class="longform-unstyled" data-offset-key="s3"><span data-text="true">这是后面正文第一段，包含</span><span data-text="true"><strong>关键词</strong></span><span data-text="true">。</span></div>
+      <div class="longform-unordered-list-item" data-offset-key="s4"><span data-text="true">先看需求</span></div>
+      <div class="longform-unordered-list-item" data-offset-key="s5"><span data-text="true">再看供给</span></div>
+      <div class="longform-atomic" data-offset-key="s6"><div data-testid="tweetPhoto"><img src="${BASE}/media/photo1.png" alt="赛道图" /></div></div>
+      <div class="longform-unstyled" data-offset-key="s7"><span data-text="true">结尾段落：全文完。</span></div>
+    </div>
+    <div class="article-time"><a href="/renagonzaga/status/2136794692255703393"><time datetime="2026-12-26T12:02:09.000Z">2026-12-26</time></a></div>
+    <div class="article-actions">
+      <button data-testid="reply" aria-label="49 回复。回复">49</button>
+      <button data-testid="retweet" aria-label="68 次转帖。转帖">68</button>
+      <button data-testid="like" aria-label="466 次点赞。点赞">466</button>
+      <button data-testid="bookmark" aria-label="772 次加入书签。加入书签">772</button>
+      <a href="/renagonzaga/status/2136794692255703393/analytics" aria-label="6.1万 浏览">6.1万 浏览</a>
+    </div>
+  </div>
+  <script>
+    window.__mockFetched = false;
+    window.addEventListener('load', async () => {
+      try {
+        const r = await fetch('/i/api/graphql/mockhash/TweetDetail?variables=%7B%22article%22%3A1%7D');
+        await r.json();
+        window.__mockFetched = true;
+      } catch (e) {
+        window.__mockError = String(e && e.message ? e.message : e);
+      }
+    });
+  </script>
+</body>
+</html>`;
+}
+
+function statusArticlePreviewJson() {
+  return {
+    data: {
+      tweetResult: {
+        result: {
+          __typename: 'Tweet',
+          rest_id: '2136794692255703393',
+          core: { user_results: { result: { __typename: 'User', legacy: { screen_name: 'renagonzaga', name: '生于Ai' }, core: { screen_name: 'renagonzaga', name: '生于Ai' } } } },
+          views: { count: '60660', state: 'EnabledWithCount' },
+          legacy: {
+            full_text: '',
+            created_at: 'Sat Dec 26 12:02:09 +0000 2026',
+            favorite_count: 466,
+            retweet_count: 68,
+            reply_count: 49,
+            bookmark_count: 772,
+            lang: 'zh',
+            entities: { urls: [], media: [] },
+          },
+          article: {
+            article_results: {
+              result: {
+                __typename: 'TweetArticle',
+                rest_id: '9000000000000000001',
+                title: '公众号 100W 收益，今日违背祖训！5 大爆款赛道 0-1 实操全公开',
+                preview_text: '同样是在做公众号流量主，为什么有人每天苦熬两千字阅读不到两百？',
+              },
+            },
+          },
+        },
+      },
+    },
+  };
+}
+
 function videoPosterHtml() {
   return `<!doctype html>
 <html lang="zh-CN">
@@ -480,7 +567,7 @@ try {
       contentDiag.methods.group === 2 &&
       contentDiag.methods.climb === 1 &&
       contentDiag.rootMethod === 'testid' &&
-      contentDiag.version === '0.4.1' &&
+      contentDiag.version === '0.4.2' &&
       contentDiag.bridge &&
       contentDiag.bridge.parsed >= 1 &&
       contentDiag.bridge.matched >= 2
@@ -599,6 +686,8 @@ try {
   popupPage.on('pageerror', (e) => console.log('[popup pageerror]', e.message));
   await popupPage.goto(`chrome-extension://${extId}/popup/popup.html`, { waitUntil: 'domcontentloaded', timeout: 10000 });
   await popupPage.waitForFunction("!!document.querySelector('#last-save .ls-status')", { timeout: 6000 });
+  // 诊断卡片是异步拉取 storage 渲染的，等它出来再读，避免读到「检测中…」造成偶发失败
+  await popupPage.waitForFunction("document.querySelector('#diag') && /扩展版本/.test(document.querySelector('#diag').textContent)", { timeout: 6000 }).catch(() => {});
   const popupInfo = await popupPage.evaluate(() => ({
     dir: document.querySelector('#dir-name').textContent,
     perm: document.querySelector('#dir-perm').textContent,
@@ -623,8 +712,8 @@ try {
     { dir: popupInfo.dir, perm: popupInfo.perm, authHidden: popupInfo.authHidden, pendingHidden: popupInfo.pendingHidden, status: popupInfo.status, hasPreview: popupInfo.hasPreview, previewLen: popupInfo.preview.length }
   );
   check(
-    '弹窗页：版本号 v0.4.1 + 诊断卡片显示最近上报（注入 3 / 推文 3 / 方式 group+climb）',
-    popupInfo.ver === 'v0.4.1' && /扩展版本/.test(popupInfo.diag) && /注入 3/.test(popupInfo.diag) && /climb/.test(popupInfo.diag) && /TweetDetail/.test(popupInfo.diag) && /最近 GraphQL 响应/.test(popupInfo.diag),
+    '弹窗页：版本号 v0.4.2 + 诊断卡片显示最近上报（注入 3 / 推文 3 / 方式 group+climb）',
+    popupInfo.ver === 'v0.4.2' && /扩展版本/.test(popupInfo.diag) && /注入 3/.test(popupInfo.diag) && /climb/.test(popupInfo.diag) && /TweetDetail/.test(popupInfo.diag) && /最近 GraphQL 响应/.test(popupInfo.diag),
     { ver: popupInfo.ver, diag: popupInfo.diag }
   );
   report.popupDiag = popupInfo.diag;
@@ -1128,6 +1217,79 @@ try {
     { fabSpaB, fabSpaBack, folderB: lastSpaB && lastSpaB.folderName }
   );
   await page7.close();
+
+  // ---- 14. /status/<id> 形式发布的 X Article：GraphQL 只有 preview_text，正文必须从阅读区 DOM 取全 ----
+  const page8 = await browser.newPage();
+  page8.on('pageerror', (e) => console.log('[status-article pageerror]', e.message));
+  await page8.setRequestInterception(true);
+  page8.on('request', (req) => {
+    const url = req.url();
+    try {
+      if (url === 'https://x.com/renagonzaga/status/2136794692255703393') {
+        req.respond({ status: 200, contentType: 'text/html; charset=utf-8', body: statusArticleHtml() });
+      } else if (url.includes('/i/api/graphql/')) {
+        req.respond({ status: 200, contentType: 'application/json; charset=utf-8', body: JSON.stringify(statusArticlePreviewJson()) });
+      } else if (url.startsWith(BASE)) {
+        req.continue();
+      } else {
+        req.abort();
+      }
+    } catch {
+      /* ignore */
+    }
+  });
+  await page8.goto('https://x.com/renagonzaga/status/2136794692255703393', { waitUntil: 'domcontentloaded', timeout: 15000 });
+  await page8.waitForFunction('window.__mockFetched === true', { timeout: 10000 });
+  await page8.waitForSelector('[data-testid="twitterArticleReadView"] [data-xsaver-btn="1"]', { timeout: 8000 });
+  await sleep(600);
+  const diagStatusArticle = await optionsPage.evaluate(async () => (await chrome.storage.local.get('contentDiag')).contentDiag);
+  check(
+    'status 地址下的 Article 页：识别为文章阅读区（rootMethod=article-status）、缓存 GraphQL 摘要推文',
+    !!(diagStatusArticle && diagStatusArticle.rootMethod === 'article-status' && diagStatusArticle.articles === 1 &&
+      diagStatusArticle.cache >= 1 && diagStatusArticle.methods && diagStatusArticle.methods.article === 1),
+    diagStatusArticle && { rootMethod: diagStatusArticle.rootMethod, articles: diagStatusArticle.articles, cache: diagStatusArticle.cache, methods: diagStatusArticle.methods }
+  );
+
+  await page8.click('[data-testid="twitterArticleReadView"] [data-xsaver-btn="1"]');
+  await page8.waitForFunction(
+    () => {
+      const b = document.querySelector('[data-testid="twitterArticleReadView"] [data-xsaver-btn="1"]');
+      return b && ['done', 'partial', 'error', 'auth'].includes(b.dataset.state);
+    },
+    { timeout: 20000 }
+  );
+  const lastStatusArticle = await optionsPage.evaluate(async () => (await chrome.storage.local.get('lastSave')).lastSave);
+  check(
+    'Article 摘要推文保存：GraphQL 摘要 + DOM 全文合并（source=graphql+dom），保留推文统计，无误导警告',
+    !!(lastStatusArticle && lastStatusArticle.ok === true && lastStatusArticle.partial === false &&
+      lastStatusArticle.source === 'graphql+dom' && lastStatusArticle.title === '公众号 100W 收益，今日违背祖训！5 大爆款赛道 0-1 实操全公开' &&
+      Array.isArray(lastStatusArticle.warnings) && lastStatusArticle.warnings.length === 0 &&
+      lastStatusArticle.attachments.length === 1 && lastStatusArticle.errors.length === 0 &&
+      lastStatusArticle.postMeta && lastStatusArticle.postMeta.type === 'article' &&
+      lastStatusArticle.postMeta.id === '2136794692255703393' &&
+      lastStatusArticle.postMeta.url === 'https://x.com/renagonzaga/status/2136794692255703393' &&
+      lastStatusArticle.postMeta.stats.likes === 466 && lastStatusArticle.postMeta.stats.views === 60660),
+    lastStatusArticle && { ok: lastStatusArticle.ok, source: lastStatusArticle.source, title: lastStatusArticle.title, warnings: lastStatusArticle.warnings, attachments: lastStatusArticle.attachments, postMeta: lastStatusArticle.postMeta, errors: lastStatusArticle.errors }
+  );
+  const treeStatusArticle = await snapshot();
+  const mdStatusEntry = lastStatusArticle ? treeStatusArticle.find((e) => e.path === `${lastStatusArticle.folderName}/${lastStatusArticle.mdName}`) : null;
+  const mdStatus = mdStatusEntry ? mdStatusEntry.text : '';
+  check(
+    '/status/ Article 落盘 Markdown 含完整正文（不是只有第一段摘要）：小标题/粗体/列表/结尾段/图片附件都在',
+    !!(mdStatus &&
+      mdStatus.includes('type: "article"') &&
+      mdStatus.includes('source: "https://x.com/renagonzaga/status/2136794692255703393"') &&
+      mdStatus.includes('# 公众号 100W 收益，今日违背祖训！5 大爆款赛道 0-1 实操全公开') &&
+      mdStatus.includes('同样是在做公众号流量主') &&
+      mdStatus.includes('## 一、赛道怎么选') &&
+      mdStatus.includes('这是后面正文第一段，包含**关键词**。') &&
+      mdStatus.includes('- 先看需求\n- 再看供给') &&
+      mdStatus.includes('结尾段落：全文完。') &&
+      mdStatus.includes('![赛道图](附件/01_dom1.png)') &&
+      mdStatus.includes('likes: 466') && mdStatus.includes('views: 60660')),
+    { mdStatus: mdStatus.slice(0, 1500) }
+  );
+  await page8.close();
 
   report.checks = checks;
   report.passed = checks.filter((c) => c.pass).length;
