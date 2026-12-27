@@ -917,8 +917,15 @@
 
     const blocks = collectArticleBlocks(root);
     const mdBlocks = [];
+    // 与 mdBlocks 平行：记录每个 Markdown 块对应的 DOM 元素，供未匹配到原子块的图片按页面顺序定位
+    const mdBlockEls = [];
+    const pushMd = (md, el) => {
+      mdBlocks.push(md);
+      mdBlockEls.push(el || null);
+    };
     let prevListKind = '';
     const mediaToken = (key) => `%%XSAVER_MEDIA:${key}%%`;
+    const placedKeys = new Set();
     for (const el of blocks) {
       try {
         const kind = articleKindOf(el);
@@ -929,6 +936,7 @@
             if (!key) return;
             const t = mediaToken(key);
             if (!tokens.includes(t)) tokens.push(t);
+            placedKeys.add(String(key));
           };
           const matchPhoto = (url) => {
             const clean = origDomUrl(url);
@@ -961,7 +969,7 @@
             if (hit) pushToken(hit.key);
           }
           if (tokens.length) {
-            mdBlocks.push(tokens.join('\n'));
+            pushMd(tokens.join('\n'), el);
             prevListKind = '';
           }
           continue;
@@ -971,14 +979,75 @@
         const listKind = kind === 'unordered-list-item' || kind === 'ordered-list-item' ? kind : '';
         // 连续列表项合并为同一列表（单换行），避免每个条目之间多出空行
         if (listKind && listKind === prevListKind && mdBlocks.length) mdBlocks[mdBlocks.length - 1] += `\n${md}`;
-        else mdBlocks.push(md);
+        else pushMd(md, el);
         prevListKind = listKind;
       } catch {
         /* ignore */
       }
     }
+    // 兜底：图片/视频不在 longform-atomic 块里时（X 版式改版、懒加载外层结构变化等），
+    // 按媒体元素在页面 DOM 中相对各段落的先后顺序插入占位符，避免全部堆到文末。
+    const unplaced = media.filter((m) => m.key && !placedKeys.has(String(m.key)));
+    if (unplaced.length) {
+      const findMediaEl = (m) => {
+        if (m.kind === 'photo') {
+          const want = origDomUrl(m.url || '');
+          const wantBase = want.split('?')[0];
+          for (const img of root.querySelectorAll('img')) {
+            if (img.closest('[data-xsaver-wrap]')) continue;
+            const src = origDomUrl(articleImgRealSrc(img) || '');
+            if (src && (src === want || src.split('?')[0] === wantBase)) return img;
+          }
+          for (const el of root.querySelectorAll('[style*="url("]')) {
+            if (el.closest('[data-xsaver-wrap]')) continue;
+            const mm = String(el.getAttribute('style') || '').match(ARTICLE_BG_RE);
+            if (mm && origDomUrl(mm[1]) === want) return el;
+          }
+          return null;
+        }
+        for (const v of root.querySelectorAll('video')) {
+          if (v.closest('[data-xsaver-wrap]')) continue;
+          let src = v.currentSrc || v.getAttribute('src') || '';
+          if (!/^https?:/i.test(src)) {
+            const so = v.querySelector('source[src]');
+            if (so && /^https?:/i.test(so.getAttribute('src') || '')) src = so.getAttribute('src') || '';
+          }
+          const poster = v.getAttribute('poster') || '';
+          if ((m.url && src && m.url === src) || (m.poster && poster && m.poster === poster)) return v;
+        }
+        return null;
+      };
+      const located = [];
+      const tailKeys = [];
+      for (const m of unplaced) {
+        const el = findMediaEl(m);
+        placedKeys.add(String(m.key));
+        if (el) located.push({ token: mediaToken(m.key), el });
+        else tailKeys.push(String(m.key));
+      }
+      located.sort((a, b) => (a.el === b.el ? 0 : a.el.compareDocumentPosition(b.el) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+      let minIdx = 0;
+      for (const ins of located) {
+        let idx = -1;
+        for (let i = minIdx; i < mdBlockEls.length; i++) {
+          const el = mdBlockEls[i];
+          if (el && (ins.el.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING)) {
+            idx = i;
+            break;
+          }
+        }
+        if (idx === -1) idx = mdBlocks.length;
+        mdBlocks.splice(idx, 0, ins.token);
+        mdBlockEls.splice(idx, 0, null);
+        minIdx = idx + 1;
+      }
+      if (tailKeys.length) pushMd(tailKeys.map(mediaToken).join('\n'), null);
+    }
     // 正文首块若与文章标题重复，去掉避免出现两个相同的一级标题
-    if (mdBlocks.length && articleTitle && mdBlocks[0].replace(/^#+\s*/, '').trim() === articleTitle) mdBlocks.shift();
+    if (mdBlocks.length && articleTitle && mdBlocks[0].replace(/^#+\s*/, '').trim() === articleTitle) {
+      mdBlocks.shift();
+      mdBlockEls.shift();
+    }
     const text = mdBlocks.join('\n\n').trim();
 
     let publishedAt = null;

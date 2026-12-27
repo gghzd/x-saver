@@ -268,6 +268,7 @@ function statusArticleHtml() {
       <div class="longform-unstyled" data-offset-key="s1"><span data-text="true">同样是在做公众号流量主，为什么有人每天苦熬两千字阅读不到两百？</span></div>
       <div class="longform-header-two" data-offset-key="s2"><span data-text="true">一、赛道怎么选</span></div>
       <div class="longform-unstyled" data-offset-key="s3"><span data-text="true">这是后面正文第一段，包含</span><span data-text="true"><strong>关键词</strong></span><span data-text="true">。</span></div>
+      <div data-testid="tweetPhoto"><img src="${BASE}/media/photo2.jpg" alt="段落内图" /></div>
       <div class="longform-unordered-list-item" data-offset-key="s4"><span data-text="true">先看需求</span></div>
       <div class="longform-unordered-list-item" data-offset-key="s5"><span data-text="true">再看供给</span></div>
       <div class="longform-atomic" data-offset-key="s6"><div data-testid="tweetPhoto"><img src="${BASE}/media/photo1.png" alt="赛道图" /></div></div>
@@ -1273,7 +1274,7 @@ try {
     !!(lastStatusArticle && lastStatusArticle.ok === true && lastStatusArticle.partial === false &&
       lastStatusArticle.source === 'graphql+dom' && lastStatusArticle.title === '公众号 100W 收益，今日违背祖训！5 大爆款赛道 0-1 实操全公开' &&
       Array.isArray(lastStatusArticle.warnings) && lastStatusArticle.warnings.length === 0 &&
-      lastStatusArticle.attachments.length === 1 && lastStatusArticle.errors.length === 0 &&
+      lastStatusArticle.attachments.length === 2 && lastStatusArticle.errors.length === 0 &&
       lastStatusArticle.postMeta && lastStatusArticle.postMeta.type === 'article' &&
       lastStatusArticle.postMeta.id === '2136794692255703393' &&
       lastStatusArticle.postMeta.url === 'https://x.com/renagonzaga/status/2136794692255703393' &&
@@ -1294,12 +1295,17 @@ try {
       mdStatus.includes('这是后面正文第一段，包含**关键词**。') &&
       mdStatus.includes('- 先看需求\n- 再看供给') &&
       mdStatus.includes('结尾段落：全文完。') &&
-      mdStatus.includes('![赛道图](附件/01_dom1.png)') &&
+      mdStatus.includes('![段落内图](附件/01_dom1.jpg)') &&
+      mdStatus.includes('![赛道图](附件/02_dom2.png)') &&
       (() => {
-        const a = mdStatus.indexOf('- 再看供给');
-        const b = mdStatus.indexOf('](附件/01_dom1.png)');
-        const c = mdStatus.indexOf('结尾段落：全文完。');
-        return a >= 0 && a < b && b < c;
+        // 非 atomic 块里的图片按页面顺序落在第一段与列表之间；atomic 块里的图片落在列表与结尾段之间
+        const t1 = mdStatus.indexOf('这是后面正文第一段');
+        const i1 = mdStatus.indexOf('](附件/01_dom1.jpg)');
+        const l1 = mdStatus.indexOf('- 先看需求');
+        const l2 = mdStatus.indexOf('- 再看供给');
+        const i2 = mdStatus.indexOf('](附件/02_dom2.png)');
+        const end = mdStatus.indexOf('结尾段落：全文完。');
+        return t1 >= 0 && t1 < i1 && i1 < l1 && l1 < l2 && l2 < i2 && i2 < end;
       })() &&
       mdStatus.includes('likes: 466') && mdStatus.includes('views: 60660')),
     { mdStatus: mdStatus.slice(0, 1500) }

@@ -3,7 +3,7 @@
 ![X Saver](docs/banner.svg)
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.4.4-1d9bf0?style=flat-square" />
+  <img alt="version" src="https://img.shields.io/badge/version-0.4.5-1d9bf0?style=flat-square" />
   <img alt="license" src="https://img.shields.io/badge/license-MIT-00ba7c?style=flat-square" />
   <img alt="manifest" src="https://img.shields.io/badge/Manifest-V3-0f172a?style=flat-square" />
   <img alt="chrome" src="https://img.shields.io/badge/Chrome%20%2F%20Edge-%E2%89%A5120-4285F4?style=flat-square" />
@@ -235,7 +235,7 @@ npm run verify:m3     # M3+M4：设置页自动保存 / 预览 / 重置 + Mock �
 
 ## 版本记录
 
-见 [CHANGELOG.md](CHANGELOG.md)。当前版本 **v0.4.4**（2026-12-27）：X Article 正文图片/视频改为按原文位置内联插入（不再全部堆在文末），同时保留无位置信息时的文末追加兜底；v0.4.3 修复文章正文图片全部没保存的问题。
+见 [CHANGELOG.md](CHANGELOG.md)。当前版本 **v0.4.5**（2026-12-27）：X Article 正文图片/视频按原文位置内联插入（`content_state` 原子块 + 页面 DOM 顺序兜底，即使页面图片不再包在 `longform-atomic` 块里也能落回原段落之间）；v0.4.3 修复文章正文图片全部没保存的问题。
 
 ## 关注「刚刚好知道」
 
