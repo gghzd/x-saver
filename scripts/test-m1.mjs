@@ -604,6 +604,13 @@ test('X Article 真实结构：media_info.original_img_url + camelCase mediaItem
   const details = articleDetailsFromEntity(artRes, { settings: DEFAULT_SETTINGS });
   assert.equal(details.complete, true);
   assert.equal(details.media.length, 3);
+  // 内联占位符在原文原子块位置，而不是全部堆到文末
+  const pA = details.text.indexOf('第一段文字');
+  const tA = details.text.indexOf('%%XSAVER_MEDIA:5001%%');
+  const pB = details.text.indexOf('第二段文字');
+  const tB = details.text.indexOf('%%XSAVER_MEDIA:5002%%');
+  const tV = details.text.indexOf('%%XSAVER_MEDIA:5003%%');
+  assert.ok(pA >= 0 && tA > pA && tA < pB && tB > pB && tV > tB, details.text);
   assert.equal(details.media[0].kind, 'photo');
   assert.equal(details.media[0].url, 'https://pbs.twimg.com/media/PIC1?format=jpg&name=orig');
   assert.equal(details.media[0].alt, '第一张图');
@@ -627,6 +634,16 @@ test('X Article 真实结构：media_info.original_img_url + camelCase mediaItem
   assert.equal(built.job.media.length, 3);
   assert.ok(built.job.media[0].filename.endsWith('.jpg'));
   assert.ok(built.markdown.includes('](附件/'), built.markdown.slice(-400));
+  // 图片/视频引用出现在原文对应段落之间，且不再残留占位符
+  const m = built.markdown;
+  const i1 = m.indexOf('第一段文字');
+  const img1 = m.indexOf('](附件/01_');
+  const i2 = m.indexOf('第二段文字');
+  const img2 = m.indexOf('](附件/02_');
+  const vid = m.indexOf('](附件/03_');
+  assert.ok(i1 >= 0 && i1 < img1 && img1 < i2 && i2 < img2 && img2 < vid, m.slice(m.indexOf('# 带图长文')));
+  assert.ok(!m.includes('%%XSAVER_MEDIA:'), m);
+  assert.ok(/\]\(附件\/03_[^)]+\)$/.test(m.trimEnd()), m.slice(-120));
 
   // 块里引用缺失/字段再改版时，media_entities 的图片仍全部保留（兜底）
   const loose = { ...artRes, content_state: { blocks: [{ key: 'x', type: 'unstyled', text: '正文', entity_ranges: [] }], entity_map: [] } };

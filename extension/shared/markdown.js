@@ -1,7 +1,7 @@
 // Post → 本地保存任务（Markdown 文本 + 附件清单 + 目录/文件命名）。纯函数，便于单测。
 import { DEFAULT_SETTINGS } from './settings.js';
 import { cleanHandle, formatDateLocal, pad2, renderTemplate, sanitizeName, slugify } from './templates.js';
-import { extFromUrl } from './normalize.js';
+import { extFromUrl, INLINE_MEDIA_TOKEN_RE } from './normalize.js';
 
 function yamlStr(v) {
   return JSON.stringify(String(v ?? ''));
@@ -83,47 +83,78 @@ export function buildSaveJob(post, rawSettings = {}, opts = {}) {
     return `[${kind === 'gif' ? 'GIF 动图' : '视频'}](${target(filename)})`;
   };
 
-  const processMedia = (mediaList, quoteMode) => {
+  const renderOne = (item, quoteMode) => {
     const frags = [];
-    for (const item of Array.isArray(mediaList) ? mediaList : []) {
-      if (!item) continue;
-      if (item.kind === 'photo') {
-        if (settings.saveImages && item.url) {
-          const filename = makeFilename(item, quoteMode);
-          attachments.push({ filename, url: item.url, kind: 'photo' });
-          frags.push(imageFrag(filename, item.alt));
-        } else if (item.url) {
-          frags.push(`![${altText(item.alt)}](${item.url})`);
-        }
-        continue;
-      }
-      if (item.kind !== 'video' && item.kind !== 'gif') continue;
-
-      const canDownloadVideo = settings.saveVideos && !!item.url;
-      if (canDownloadVideo) {
+    if (!item) return frags;
+    if (item.kind === 'photo') {
+      if (settings.saveImages && item.url) {
         const filename = makeFilename(item, quoteMode);
-        const payload = { filename, url: item.url, kind: item.kind };
-        if (Number(settings.maxVideoBytes) > 0) payload.maxBytes = Number(settings.maxVideoBytes);
-        attachments.push(payload);
-        frags.push(videoFrag(filename, item.kind));
-      } else if (settings.saveVideos && !item.url && item.poster && settings.saveImages) {
-        // 仅 HLS / 受限视频：退化为保存封面图，并记录原帖链接
-        // 封面若为 webp（常见于 amplify_video_thumb），orig 尺寸通常不存在，下载时会回退到 jpg，文件名同用 .jpg
-        const rawPosterExt = extFromUrl(item.poster, 'jpg');
-        const posterExt = rawPosterExt === 'webp' ? 'jpg' : rawPosterExt;
-        const filename = makeFilename({ key: `${item.key}_poster`, ext: posterExt }, quoteMode);
-        attachments.push({ filename, url: item.poster, kind: 'photo' });
-        frags.push(imageFrag(filename, item.alt || '视频封面'));
-        frags.push(`[原帖链接](${post.url})`);
-      } else {
-        frags.push(`[${item.kind === 'gif' ? 'GIF（未保存）' : '视频（未保存）'}](${post.url})`);
+        attachments.push({ filename, url: item.url, kind: 'photo' });
+        frags.push(imageFrag(filename, item.alt));
+      } else if (item.url) {
+        frags.push(`![${altText(item.alt)}](${item.url})`);
       }
+      return frags;
+    }
+    if (item.kind !== 'video' && item.kind !== 'gif') return frags;
+
+    const canDownloadVideo = settings.saveVideos && !!item.url;
+    if (canDownloadVideo) {
+      const filename = makeFilename(item, quoteMode);
+      const payload = { filename, url: item.url, kind: item.kind };
+      if (Number(settings.maxVideoBytes) > 0) payload.maxBytes = Number(settings.maxVideoBytes);
+      attachments.push(payload);
+      frags.push(videoFrag(filename, item.kind));
+    } else if (settings.saveVideos && !item.url && item.poster && settings.saveImages) {
+      // 仅 HLS / 受限视频：退化为保存封面图，并记录原帖链接
+      // 封面若为 webp（常见于 amplify_video_thumb），orig 尺寸通常不存在，下载时会回退到 jpg，文件名同用 .jpg
+      const rawPosterExt = extFromUrl(item.poster, 'jpg');
+      const posterExt = rawPosterExt === 'webp' ? 'jpg' : rawPosterExt;
+      const filename = makeFilename({ key: `${item.key}_poster`, ext: posterExt }, quoteMode);
+      attachments.push({ filename, url: item.poster, kind: 'photo' });
+      frags.push(imageFrag(filename, item.alt || '视频封面'));
+      frags.push(`[原帖链接](${post.url})`);
+    } else {
+      frags.push(`[${item.kind === 'gif' ? 'GIF（未保存）' : '视频（未保存）'}](${post.url})`);
     }
     return frags;
   };
 
-  // 先处理主推文，再处理引用推文，保证附件序号稳定
-  const mainFrags = processMedia(post.media, false);
+  const processMedia = (mediaList, quoteMode) => {
+    const frags = [];
+    for (const item of Array.isArray(mediaList) ? mediaList : []) frags.push(...renderOne(item, quoteMode));
+    return frags;
+  };
+
+  // 正文内联媒体：文章 content_state / DOM 原子块位置写入的占位符 → 该位置生成附件并替换为 ![] / 视频链接
+  const mainMedia = Array.isArray(post.media) ? post.media : [];
+  const mediaByKey = new Map();
+  for (const m of mainMedia) {
+    if (m && m.key != null) {
+      const k = String(m.key);
+      if (!mediaByKey.has(k)) mediaByKey.set(k, m);
+    }
+  }
+  const inlinedKeys = new Set();
+  let body = String(post.text || '').replace(/\r\n?/g, '\n').trim();
+  if (body.includes('%%XSAVER_MEDIA:')) {
+    body = body
+      .replace(INLINE_MEDIA_TOKEN_RE, (_, rawKey) => {
+        const key = String(rawKey || '');
+        const item = mediaByKey.get(key);
+        if (!item || inlinedKeys.has(key)) return '';
+        inlinedKeys.add(key);
+        return renderOne(item, false).join('\n');
+      })
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+  }
+
+  // 先处理未被内联的媒体（保留原顺序），使其附件序号接在内联图片之后
+  const mainFrags = processMedia(
+    mainMedia.filter((m) => !(m && inlinedKeys.has(String(m.key)))),
+    false
+  );
 
   const quoteLines = [];
   if (post.quote && settings.saveQuotes) {
@@ -166,7 +197,6 @@ export function buildSaveJob(post, rawSettings = {}, opts = {}) {
 
   lines.push(`# ${title}`);
   lines.push('');
-  const body = String(post.text || '').replace(/\r\n?/g, '\n').trim();
   if (body) {
     lines.push(body);
     lines.push('');

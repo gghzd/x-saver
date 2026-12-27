@@ -808,6 +808,44 @@
     );
   }
 
+  // 文章图片地址解析：X 的懒加载 img 常把 src 写成 data: 占位图，真实地址在 srcset / data-src / <picture><source> 里
+  function articlePickHttpMedia(raw) {
+    for (const part of String(raw || '').split(',')) {
+      const u = part.trim().split(/\s+/)[0];
+      if (/^https?:\/\//i.test(u) && /\/media\//i.test(u)) return u;
+    }
+    return '';
+  }
+
+  const ARTICLE_BG_RE = /url\(["']?(https?:\/\/[^"')]+\/media\/[^"')]+)["']?\)/i;
+
+  function articleImgRealSrc(img) {
+    if (!img) return '';
+    for (const raw of [img.currentSrc || '', img.getAttribute('src') || '', img.getAttribute('data-src') || '', img.getAttribute('data-original') || '']) {
+      if (/^https?:\/\//i.test(raw) && /\/media\//i.test(raw)) return raw;
+    }
+    let best = articlePickHttpMedia(img.getAttribute('srcset') || '');
+    if (!best) {
+      const pic = img.closest('picture');
+      const sources = pic ? [...pic.querySelectorAll('source[srcset]')] : [];
+      for (const s of sources) {
+        best = articlePickHttpMedia(s.getAttribute('srcset') || '');
+        if (best) break;
+      }
+    }
+    if (!best) {
+      const holders = [img, img.parentElement].filter(Boolean);
+      for (const h of holders) {
+        const m = String(h.getAttribute('style') || '').match(ARTICLE_BG_RE);
+        if (m) {
+          best = m[1];
+          break;
+        }
+      }
+    }
+    return best || '';
+  }
+
   function extractArticleMedia(root) {
     const out = [];
     const seen = new Set();
@@ -819,50 +857,16 @@
       seen.add(clean);
       out.push({ kind: 'photo', url: clean, alt: alt || '' });
     };
-    // 优先取真实 http(s) 图片地址：X 的懒加载 img 常把 src 写成 data: 占位图，真实地址在 srcset / data-src / <picture><source> 里
-    const pickHttpMedia = (raw) => {
-      for (const part of String(raw || '').split(',')) {
-        const u = part.trim().split(/\s+/)[0];
-        if (/^https?:\/\//i.test(u) && /\/media\//i.test(u)) return u;
-      }
-      return '';
-    };
-    const bgRe = /url\(["']?(https?:\/\/[^"')]+\/media\/[^"')]+)["']?\)/i;
     for (const img of root.querySelectorAll('img')) {
       if (img.closest('[data-xsaver-wrap]')) continue;
-      let best = '';
-      for (const raw of [img.currentSrc || '', img.getAttribute('src') || '', img.getAttribute('data-src') || '', img.getAttribute('data-original') || '']) {
-        if (/^https?:\/\//i.test(raw) && /\/media\//i.test(raw)) {
-          best = raw;
-          break;
-        }
-      }
-      if (!best) best = pickHttpMedia(img.getAttribute('srcset') || '');
-      if (!best) {
-        const pic = img.closest('picture');
-        const sources = pic ? [...pic.querySelectorAll('source[srcset]')] : [];
-        for (const s of sources) {
-          best = pickHttpMedia(s.getAttribute('srcset') || '');
-          if (best) break;
-        }
-      }
-      if (!best) {
-        const holders = [img, img.parentElement].filter(Boolean);
-        for (const h of holders) {
-          const m = String(h.getAttribute('style') || '').match(bgRe);
-          if (m) {
-            best = m[1];
-            break;
-          }
-        }
-      }
+      const best = articleImgRealSrc(img);
       if (!best) continue;
       pushPhoto(best, img.getAttribute('alt') || '');
     }
     // 少数版式把正文图片画在 div 的 background-image 上
     for (const el of root.querySelectorAll('[style*="url("]')) {
       if (el.closest('[data-xsaver-wrap]')) continue;
-      const m = String(el.getAttribute('style') || '').match(bgRe);
+      const m = String(el.getAttribute('style') || '').match(ARTICLE_BG_RE);
       if (m) pushPhoto(m[1], el.getAttribute('aria-label') || '');
     }
     for (const v of root.querySelectorAll('video')) {
@@ -906,12 +910,62 @@
     const titleEl = document.querySelector('[data-testid="twitter-article-title"]') || root.querySelector('h1');
     const articleTitle = String((titleEl && (titleEl.innerText || titleEl.textContent)) || '').replace(/\s+/g, ' ').trim();
 
+    const media = extractArticleMedia(root);
+    media.forEach((m, i) => {
+      if (!m.key) m.key = `dom${i + 1}`;
+    });
+
     const blocks = collectArticleBlocks(root);
     const mdBlocks = [];
     let prevListKind = '';
+    const mediaToken = (key) => `%%XSAVER_MEDIA:${key}%%`;
     for (const el of blocks) {
       try {
         const kind = articleKindOf(el);
+        // 原子块（正文图片 / 视频 / 嵌入内容）：在原文位置写入内联媒体占位符，由落盘阶段替换成 ![] / 视频链接
+        if (kind === 'atomic') {
+          const tokens = [];
+          const pushToken = (key) => {
+            if (!key) return;
+            const t = mediaToken(key);
+            if (!tokens.includes(t)) tokens.push(t);
+          };
+          const matchPhoto = (url) => {
+            const clean = origDomUrl(url);
+            const base = clean.split('?')[0];
+            return media.find((m) => m.kind === 'photo' && (m.url === clean || m.url.split('?')[0] === base));
+          };
+          for (const img of el.querySelectorAll('img')) {
+            const src = articleImgRealSrc(img);
+            if (!src) continue;
+            const hit = matchPhoto(src);
+            if (hit) pushToken(hit.key);
+          }
+          for (const holder of [el, ...el.querySelectorAll('[style*="url("]')]) {
+            const m = String(holder.getAttribute && holder.getAttribute('style') || '').match(ARTICLE_BG_RE);
+            if (m) {
+              const hit = matchPhoto(m[1]);
+              if (hit) pushToken(hit.key);
+            }
+          }
+          for (const v of el.querySelectorAll('video')) {
+            let src = v.currentSrc || v.getAttribute('src') || '';
+            if (!/^https?:/i.test(src)) {
+              const so = v.querySelector('source[src]');
+              if (so && /^https?:/i.test(so.getAttribute('src') || '')) src = so.getAttribute('src') || '';
+            }
+            const poster = v.getAttribute('poster') || '';
+            const hit = media.find(
+              (m) => m.kind === 'video' && ((m.url && src && m.url === src) || (m.poster && poster && m.poster === poster))
+            );
+            if (hit) pushToken(hit.key);
+          }
+          if (tokens.length) {
+            mdBlocks.push(tokens.join('\n'));
+            prevListKind = '';
+          }
+          continue;
+        }
         const md = articleBlockToMd(el);
         if (!md) continue;
         const listKind = kind === 'unordered-list-item' || kind === 'ordered-list-item' ? kind : '';
@@ -926,7 +980,6 @@
     // 正文首块若与文章标题重复，去掉避免出现两个相同的一级标题
     if (mdBlocks.length && articleTitle && mdBlocks[0].replace(/^#+\s*/, '').trim() === articleTitle) mdBlocks.shift();
     const text = mdBlocks.join('\n\n').trim();
-    const media = extractArticleMedia(root);
 
     let publishedAt = null;
     const timeEl = document.querySelector('time[datetime]');

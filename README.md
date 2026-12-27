@@ -3,7 +3,7 @@
 ![X Saver](docs/banner.svg)
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.4.3-1d9bf0?style=flat-square" />
+  <img alt="version" src="https://img.shields.io/badge/version-0.4.4-1d9bf0?style=flat-square" />
   <img alt="license" src="https://img.shields.io/badge/license-MIT-00ba7c?style=flat-square" />
   <img alt="manifest" src="https://img.shields.io/badge/Manifest-V3-0f172a?style=flat-square" />
   <img alt="chrome" src="https://img.shields.io/badge/Chrome%20%2F%20Edge-%E2%89%A5120-4285F4?style=flat-square" />
@@ -226,7 +226,7 @@ npm run verify:m3     # M3+M4：设置页自动保存 / 预览 / 重置 + Mock �
 ## 已知限制
 
 - **新版 X 直开推文页走 DOM 兜底**：直接打开推文详情页时页面为服务端渲染，拦截桥常常收不到 `TweetDetail`，此时：视频退化为封面图 + 原帖链接，引用推文只保存主帖。从时间线点进推文（SPA 跳转）通常能拦截到 GraphQL，可完整保存视频与引用。
-- **X Article 图片位置**：文章内嵌图片目前统一追加在正文末尾，未逐张内嵌到原段落位置。
+- **X Article 图片位置**：v0.4.4 起正文图片/视频按 `content_state` 原子块或页面 DOM 的原始位置内联输出；仅在接口未提供位置信息（或图片未被正文块引用）时，才会统一追加到正文末尾。
 - **视频格式**：仅保存 X 提供的 mp4 variant；HLS-only、受限或已删除视频退化为封面图 + 原帖链接。
 - **重启授权**：浏览器重启后目录写权限必须由一次用户手势恢复（浏览器安全模型限制）。
 - **定时重试**：由 `chrome.alarms` 约每 5 分钟触发；浏览器关闭期间不重试，下次启动后继续。
@@ -235,7 +235,7 @@ npm run verify:m3     # M3+M4：设置页自动保存 / 预览 / 重置 + Mock �
 
 ## 版本记录
 
-见 [CHANGELOG.md](CHANGELOG.md)。当前版本 **v0.4.3**（2026-12-27）：修复 X Article 正文图片全部没保存的问题（适配 `media_entities[].media_info.original_img_url` 新结构，支持图片/视频与 alt 文案，并补上 DOM 懒加载图片提取与来源合并去重）；v0.4.2 修复 `/status/<id>` 形式发布的 X Article 只保存了摘要第一段的问题。
+见 [CHANGELOG.md](CHANGELOG.md)。当前版本 **v0.4.4**（2026-12-27）：X Article 正文图片/视频改为按原文位置内联插入（不再全部堆在文末），同时保留无位置信息时的文末追加兜底；v0.4.3 修复文章正文图片全部没保存的问题。
 
 ## 关注「刚刚好知道」
 

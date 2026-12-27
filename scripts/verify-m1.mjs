@@ -1064,6 +1064,14 @@ try {
       mdArt.includes('> 少即是多') &&
       mdArt.includes('![流程总览](附件/01_dom1.png)') &&
       mdArt.includes('![提示词示例](附件/02_dom2.jpg)') &&
+      (() => {
+        const a = mdArt.indexOf('少即是多');
+        const b = mdArt.indexOf('](附件/01_dom1.png)');
+        const c = mdArt.indexOf('斜体提醒');
+        const d = mdArt.indexOf('](附件/02_dom2.jpg)');
+        const e = mdArt.indexOf('结尾段落。');
+        return a >= 0 && a < b && b < c && c < d && d < e;
+      })() &&
       mdArt.includes('likes: 1237') && mdArt.includes('views: 82000') &&
       sizesArt['01_dom1.png'] === 338114 && sizesArt['02_dom2.jpg'] === 180022),
     { mdArt: mdArt.slice(0, 1200), sizesArt }
@@ -1287,6 +1295,12 @@ try {
       mdStatus.includes('- 先看需求\n- 再看供给') &&
       mdStatus.includes('结尾段落：全文完。') &&
       mdStatus.includes('![赛道图](附件/01_dom1.png)') &&
+      (() => {
+        const a = mdStatus.indexOf('- 再看供给');
+        const b = mdStatus.indexOf('](附件/01_dom1.png)');
+        const c = mdStatus.indexOf('结尾段落：全文完。');
+        return a >= 0 && a < b && b < c;
+      })() &&
       mdStatus.includes('likes: 466') && mdStatus.includes('views: 60660')),
     { mdStatus: mdStatus.slice(0, 1500) }
   );

@@ -30,6 +30,12 @@ function cleanKey(input) {
   return s || 'media';
 }
 
+// 正文中的内联媒体占位符：normalize 阶段写入原子块位置，buildSaveJob 落盘时替换成 ![](附件/xx) / [视频](附件/xx)
+export const INLINE_MEDIA_TOKEN_RE = /%%XSAVER_MEDIA:([A-Za-z0-9_-]+)%%/g;
+export function inlineMediaToken(key) {
+  return `%%XSAVER_MEDIA:${String(key || '')}%%`;
+}
+
 function unwrapTweetResult(input) {
   let cur = input;
   for (let i = 0; i < 4 && cur && typeof cur === 'object'; i++) {
@@ -434,13 +440,15 @@ function contentStateToMarkdown(articleRes, settings) {
   const blocks = [];
   const media = [];
   const addMedia = (m, alt = '') => {
-    if (!m) return;
+    if (!m) return null;
     const existed = media.find((x) => x.key === m.key || (x.url && m.url && x.url === m.url));
     if (existed) {
       if (!existed.alt && alt) existed.alt = alt;
-      return;
+      return existed;
     }
-    media.push({ ...m, alt: m.alt || alt || '' });
+    const copy = { ...m, alt: m.alt || alt || '' };
+    media.push(copy);
+    return copy;
   };
   let lastWasList = false;
   const pushBlock = (line, isList = false) => {
@@ -457,6 +465,13 @@ function contentStateToMarkdown(articleRes, settings) {
     const entityRanges = block.entity_ranges || block.entityRanges || [];
     if (type === 'atomic') {
       let handled = false;
+      const tokens = [];
+      const pushInline = (m, caption) => {
+        const item = addMedia(m, caption);
+        if (!item) return;
+        const tok = inlineMediaToken(item.key);
+        if (!tokens.includes(tok)) tokens.push(tok);
+      };
       for (const r of Array.isArray(entityRanges) ? entityRanges : []) {
         const ent = parsed.entities.get(String(r && r.key));
         if (!ent) continue;
@@ -479,14 +494,17 @@ function contentStateToMarkdown(articleRes, settings) {
           if (!ids.length && (data.entity_key || data.entityKey)) {
             const ek = String(data.entity_key || data.entityKey);
             const hit = mediaBag.byId.get(ek);
-            if (hit) addMedia(hit, caption);
+            if (hit) pushInline(hit, caption);
           }
-          for (const id of ids) addMedia(mediaBag.byId.get(id), caption);
+          for (const id of ids) pushInline(mediaBag.byId.get(id), caption);
           // 兜底：entity 里直接带图片地址（部分版本 IMAGE entity 不走 media_items）
           const direct = String(data.url || data.src || data.image_url || data.imageUrl || '').trim();
           if (direct && /^https?:\/\//i.test(direct)) {
             const url = toOrigUrl(direct);
-            addMedia({ kind: 'photo', key: cleanKey(`art_${r && r.key != null ? r.key : 'img'}`), url, alt: caption, ext: extFromUrl(url, 'jpg') }, caption);
+            pushInline(
+              { kind: 'photo', key: cleanKey(`art_${r && r.key != null ? r.key : 'img'}`), url, alt: caption, ext: extFromUrl(url, 'jpg') },
+              caption
+            );
           }
           handled = true;
         } else if (etype === 'DIVIDER') {
@@ -502,7 +520,8 @@ function contentStateToMarkdown(articleRes, settings) {
           handled = true;
         }
       }
-      if (!handled && text.trim()) pushBlock(text.trim());
+      if (tokens.length) pushBlock(tokens.join('\n'));
+      else if (!handled && text.trim()) pushBlock(text.trim());
       continue;
     }
     if (type === 'code-block') {

@@ -1,5 +1,13 @@
 # 更新日志
 
+## v0.4.4 — 2026-12-27
+
+- **X Article 图片/视频按原文位置内联**：此前文章图片全部追加在 Markdown 文末，现在正文里的 `content_state` 原子块（图片/视频/图片组）位置会写入内联占位符，落盘时在该位置生成 `![alt](附件/xx.jpg)` / `[视频](附件/xx.mp4)`，附件序号按正文出现顺序编号：
+  - GraphQL `content_state` 路径：解析 `atomic` 块里的 `MEDIA`/`IMAGE` 实体，按块顺序内联；未被任何块引用的 `media_entities` 仍保留在文末兜底
+  - 页面 DOM 路径：`longform-atomic` 块内的图片/视频同样按位置内联，不再是全部堆到末尾
+  - 非文章推文、纯文本文章、`saveImages=false`（远程链接）等行为不变
+- 自动化：`test:m1` 25/25（新增内联位置断言）、`verify:m1` 40/40（DOM Article 与 `/status/` Article 均校验图片位于对应段落之间）、`test:m3` 43/43
+
 ## v0.4.3 — 2026-12-27
 
 - **修复 X Article 正文图片一张都没保存**：文章 `media_entities` 的实际结构是 `{ media_id, media_info: { original_img_url, preview_image, variants } }`，旧代码只认推文媒体的 `type + media_url_https`，导致 `content_state` 里的图片块全部解析为空。现在：
